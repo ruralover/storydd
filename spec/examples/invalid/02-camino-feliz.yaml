@@ -1,0 +1,53 @@
+# expect: E009, E010, E012
+# Documento con la estructura de SceneSpec 0.2 que solo modela el caso favorable.
+# El validador emite tres diagnósticos:
+# la espera no contempla el fallo (E009), el usuario no puede abandonarla (E010)
+# y el requisito de deshacer no tiene criterio de aceptación (E012).
+schemaVersion: "0.2"
+id: evaluate-happy-path
+title: Evaluar restricciones (solo camino feliz)
+brief:
+  protagonist: Persona promotora.
+  context: Análisis de una zona seleccionada.
+  problem: No sabe por qué una ubicación es viable o no.
+  outcome: Conoce el resultado de la evaluación.
+requirements:
+  - { id: REQ-1, text: La persona identifica el motivo de exclusión. }
+  - { id: REQ-2, text: Puede deshacer el filtro sin perder la zona. }
+events:
+  - { id: APPLY_EXCLUSIONS, source: user, label: Aplicar filtros }
+  - { id: RESULT_COMPATIBLE, source: system }
+  - { id: RESULT_EXCLUDED, source: system }
+arcs:
+  - { id: evaluate, goal: Entender la viabilidad., requirements: [REQ-1, REQ-2], entry: evaluate, scenes: [evaluate] }
+scenes:
+  - id: evaluate
+    arc: evaluate
+    title: Evaluar restricciones
+    purpose: Entender por qué una ubicación es viable o no.
+    initial: idle
+    states:
+      idle:
+        kind: interactive
+        on: { APPLY_EXCLUSIONS: { to: loading } }
+      loading:
+        kind: waiting
+        feedback: { message: Evaluando… }
+        on:
+          RESULT_COMPATIBLE: { to: compatible }
+          RESULT_EXCLUDED: { to: excluded }
+      compatible:
+        kind: success
+        resolves: true
+        feedback: { message: Zona compatible. }
+      excluded:
+        kind: success
+        resolves: true
+        feedback: { message: Zona excluida; se indica el motivo. }
+    accessibility: { focusOnEnter: Botón de aplicar filtros. }
+    acceptance:
+      - id: AC-1
+        covers: [REQ-1]
+        given: { state: loading }
+        when: RESULT_EXCLUDED
+        then: { state: excluded }

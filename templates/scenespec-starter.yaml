@@ -1,0 +1,141 @@
+# Plantilla de SceneSpec 0.2 — patrón «configurar → confirmar → ejecutar».
+# Es válida tal cual:  node tools/scenespec/cli.mjs validate templates/scenespec-starter.yaml
+# Uso: sustituir los textos, añadir escenas y validar tras cada cambio.
+schemaVersion: "0.2"
+id: mi-flujo                      # minúsculas-con-guiones
+title: Título del recorrido
+version: 0.1.0
+status: draft
+
+brief:
+  protagonist: Quién actúa y con qué pericia.
+  context: Dónde, cuándo y con qué limitaciones.
+  problem: Qué le impide hoy lograrlo.
+  outcome: Qué puede hacer o decidir al terminar.
+  nonGoals:
+    - Qué no se va a resolver.
+  evidence: [EV-1]
+
+evidence:
+  - id: EV-1
+    kind: assumption              # research | data | standard | assumption
+    summary: Sustituir por la fuente real cuando exista.
+
+requirements:
+  - id: REQ-1
+    text: La persona puede completar la acción principal.
+    priority: must
+  - id: REQ-2
+    text: Si la acción falla, la persona lo sabe, no pierde nada y puede reintentar.
+    priority: must
+
+events:
+  - { id: SUBMIT, source: user, label: Confirmar }
+  - { id: EDIT, source: user, label: Corregir }
+  - { id: STOP_WAITING, source: user, label: Dejar de esperar }
+  - { id: CHECK, source: user, label: Comprobar si se hizo }
+  - { id: RETRY, source: user, label: Reintentar }
+  - { id: DONE, source: system }
+  - { id: FAILED, source: system }
+  - { id: NOT_DONE, source: system }
+  - { id: UNKNOWN, source: system }
+
+guards:
+  - id: inputValid
+    kind: business                # la validez la decide la lógica de negocio
+    description: Los datos cumplen las reglas del servicio
+
+arcs:
+  - id: principal
+    goal: Objetivo de la persona en una frase.
+    requirements: [REQ-1, REQ-2]
+    entry: accion
+    scenes: [accion]
+
+scenes:
+  - id: accion
+    arc: principal
+    title: Nombre de la escena (un avance, no una pantalla)
+    purpose: Qué sabe, puede o ha decidido la persona al salir.
+    situation: Qué sabe e intenta al entrar.
+    tension: Qué incertidumbre o decisión resuelve.
+    initial: editing
+    states:
+      editing:
+        kind: interactive
+        # Campos que el usuario rellena en este estado. Si se declaran, la interfaz no puede ofrecer otros aquí.
+        # inputs: [{ id: nombre, label: Nombre }]
+        on:
+          SUBMIT:
+            - { to: working, guard: inputValid }
+            - { to: invalid }
+      invalid:
+        kind: error
+        feedback: { message: Hay datos por corregir., announce: assertive }
+        recovery: [EDIT]
+        on:
+          EDIT: { to: editing }
+      working:
+        kind: waiting
+        feedback: { message: En curso…, announce: polite }
+        on:
+          DONE: { to: done }
+          FAILED: { to: failed }
+          # Dejar de esperar no deshace la operación: puede haberse completado aunque no llegue la respuesta.
+          # La transición no vuelve a «editing» (el validador emitiría W108), sino a un estado de resultado incierto.
+          # Una espera idempotente (consulta repetible sin efecto) puede volver a «editing» si se marca
+          # con  x-idempotent: true.
+          STOP_WAITING: { to: uncertain }
+      uncertain:
+        kind: partial
+        feedback: { message: No sabemos si se ha completado. Compruébalo antes de repetirlo., announce: assertive }
+        recovery: [CHECK]
+        on:
+          CHECK: { to: checking }
+      checking:
+        kind: waiting
+        feedback: { message: Comprobando…, announce: polite }
+        on:
+          DONE: { to: done }
+          NOT_DONE: { to: editing }          # la operación no se hizo: puede repetirse
+          UNKNOWN: { to: uncertain }
+          STOP_WAITING: { to: uncertain }
+      failed:
+        kind: error
+        feedback: { message: No se ha podido completar. No has perdido nada., announce: assertive }
+        recovery: [RETRY, EDIT]
+        on:
+          RETRY: { to: working }
+          EDIT: { to: editing }
+      done:
+        kind: success
+        resolves: true
+        feedback: { message: Hecho., announce: polite }
+    accessibility:
+      focusOnEnter: Primer control de la escena.
+    acceptance:
+      - id: AC-1
+        covers: [REQ-1]
+        given: { state: working }
+        when: DONE
+        then: { state: done }
+      - id: AC-2
+        covers: [REQ-2]
+        given: { state: working }
+        when: FAILED
+        then: { state: failed }
+      - id: AC-3
+        covers: [REQ-2]
+        given: { state: failed }
+        when: RETRY
+        then: { state: working }
+      - id: AC-4
+        covers: [REQ-2]
+        given: { state: working }
+        when: STOP_WAITING
+        then: { state: uncertain }
+      - id: AC-5
+        covers: [REQ-2]
+        given: { state: checking }
+        when: NOT_DONE
+        then: { state: editing }

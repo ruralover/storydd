@@ -1,0 +1,520 @@
+# Caso de referencia: selección de emplazamiento para una planta agroindustrial.
+# DATOS SINTÉTICOS: zonas, restricciones y resultados son inventados para la demostración.
+# No describe ningún análisis geográfico real.
+schemaVersion: "0.2"
+id: site-selection
+title: Elegir emplazamiento para una planta agroindustrial
+version: 1.0.0
+status: review
+
+brief:
+  protagonist: Persona promotora de un proyecto agroindustrial; conoce su negocio, no es especialista en SIG ni en normativa territorial.
+  context: Trabaja en ordenador, en varias sesiones, y debe justificar la elección ante socios y administración.
+  problem: Los visores muestran capas, pero no ayudan a entender por qué una ubicación sirve o no, ni dejan rastro de la decisión.
+  outcome: Una decisión de emplazamiento guardada, con las alternativas descartadas y el motivo y la fuente de cada restricción.
+  constraints:
+    - El mapa permanece visible en todas las escenas.
+    - La compatibilidad de una zona la calcula el servicio de análisis; la interfaz nunca la decide.
+    - Se puede volver a cualquier escena anterior sin perder lo hecho.
+  nonGoals:
+    - Tramitación administrativa.
+    - Edición de cartografía.
+  successMetrics:
+    - id: M-S1
+      description: Proporción de sesiones que terminan con una decisión guardada.
+      measuredBy: automatic
+    - id: M-S2
+      description: La persona explica con sus palabras por qué descartó una zona.
+      measuredBy: people
+    - id: M-S3
+      description: Tiempo desde la confirmación de criterios hasta la primera zona evaluada.
+      measuredBy: proxy
+  evidence: [EV-S1]
+
+evidence:
+  - id: EV-S1
+    kind: assumption
+    summary: Suponemos que la necesidad dominante es justificar la decisión, no explorar el mapa; pendiente de entrevistas con personas promotoras.
+  - id: EV-S2
+    kind: standard
+    summary: WCAG 2.2, criterio 1.1.1 — el contenido no textual (mapa) necesita alternativa textual.
+    ref: https://www.w3.org/TR/WCAG22/
+
+requirements:
+  - id: REQ-S1
+    text: La persona define los criterios del proyecto antes de explorar, o acepta unos por defecto.
+    priority: must
+  - id: REQ-S2
+    text: Puede explorar zonas candidatas y seleccionar una sin perder la exploración al volver.
+    priority: must
+  - id: REQ-S3
+    text: Para cada zona evaluada conoce el resultado y, si está condicionada o excluida, el motivo y su fuente.
+    priority: must
+    evidence: [EV-S1]
+  - id: REQ-S4
+    text: Si faltan datos para evaluar una zona, se dice cuáles y se puede continuar asumiendo la incertidumbre o volver.
+    priority: must
+  - id: REQ-S5
+    text: Puede comparar al menos dos zonas candidatas con sus compromisos.
+    priority: must
+  - id: REQ-S6
+    text: La decisión final queda guardada con su justificación; si el guardado falla, puede exportarse en local.
+    priority: must
+  - id: REQ-S7
+    text: Ninguna espera ni error deja a la persona sin poder volver al mapa o a los criterios.
+    priority: must
+  - id: REQ-S8
+    text: La información del mapa está disponible en una lista equivalente navegable con teclado.
+    priority: must
+    evidence: [EV-S2]
+
+context:
+  - { id: criteriaDefined, description: Hay criterios de proyecto confirmados., owner: user, initial: false }
+  - { id: zoneSelected, description: Hay una zona seleccionada en el mapa., owner: user, initial: false }
+  - { id: zones, description: Zonas candidatas devueltas por el servicio., owner: business }
+  - { id: evaluation, description: "Resultado de evaluar la zona seleccionada, con motivos y fuentes.", owner: business }
+  - { id: shortlist, description: Zonas que la persona ha guardado como candidatas., owner: user }
+
+events:
+  - { id: CONFIRM_CRITERIA, source: user, label: Confirmar criterios }
+  - { id: EDIT_CRITERIA, source: user, label: Completar los criterios }
+  - { id: USE_DEFAULTS, source: user, label: Usar criterios por defecto }
+  - { id: SELECT_ZONE, source: user, label: Seleccionar zona }
+  - { id: CLEAR_SELECTION, source: user, label: Quitar la selección }
+  - { id: EVALUATE_ZONE, source: user, label: Evaluar esta zona }
+  - { id: RETRY_LOAD, source: user, label: Volver a cargar las zonas }
+  - { id: BACK_TO_MAP, source: user, label: Volver al mapa }
+  - { id: CONTINUE_WITH_GAPS, source: user, label: Continuar asumiendo la incertidumbre }
+  - { id: RETRY_EVALUATION, source: user, label: Reintentar la evaluación }
+  - { id: ADD_TO_SHORTLIST, source: user, label: Guardar como candidata }
+  - { id: COMPARE, source: user, label: Comparar candidatas }
+  - { id: REMOVE_CANDIDATE, source: user, label: Quitar una candidata }
+  - { id: CHOOSE_SITE, source: user, label: Elegir este emplazamiento }
+  - { id: BACK_TO_COMPARE, source: user, label: Volver a la comparación }
+  - { id: SAVE_DECISION, source: user, label: Guardar la decisión }
+  - { id: STOP_WAITING, source: user, label: Dejar de esperar }
+  - { id: CHECK_SAVE, source: user, label: Comprobar si se guardó }
+  - { id: RETRY_SAVE, source: user, label: Reintentar el guardado }
+  - { id: EXPORT_LOCAL, source: user, label: Exportar la decisión a un archivo }
+  - { id: START_NEW, source: user, label: Empezar otro análisis }
+  - { id: GO_CRITERIA, source: user, label: Ir a los criterios }
+  - { id: GO_EXPLORE, source: user, label: Ir al mapa }
+  - { id: ZONES_LOADED, source: system }
+  - { id: ZONES_EMPTY, source: system }
+  - { id: ZONES_FAILED, source: system }
+  - { id: RESULT_COMPATIBLE, source: system }
+  - { id: RESULT_CONDITIONED, source: system }
+  - { id: RESULT_EXCLUDED, source: system }
+  - { id: RESULT_INCOMPLETE, source: system }
+  - { id: EVALUATION_FAILED, source: system }
+  - { id: DECISION_SAVED, source: system }
+  - { id: SAVE_FAILED, source: system }
+  - { id: NOT_SAVED, source: system }
+  - { id: CHECK_FAILED, source: system }
+
+guards:
+  - id: criteriaComplete
+    kind: business
+    description: Los criterios obligatorios del proyecto están informados
+  - id: canCompare
+    kind: business
+    description: Hay al menos dos zonas candidatas guardadas
+  - id: stillComparable
+    kind: business
+    description: Tras quitar la candidata seguirán quedando al menos dos
+  - id: criteriaSet
+    kind: ux
+    description: La persona ya confirmó criterios en esta sesión
+    expr: { ref: criteriaDefined, op: eq, value: true }
+
+actions:
+  - id: markCriteria
+    kind: ux
+    description: Anota que hay criterios confirmados.
+    set: { criteriaDefined: true }
+  - id: markZone
+    kind: ux
+    description: Anota que hay una zona seleccionada.
+    set: { zoneSelected: true }
+  - id: unmarkZone
+    kind: ux
+    description: Anota que no hay zona seleccionada.
+    set: { zoneSelected: false }
+  - id: addCandidate
+    kind: business
+    description: Añade la zona evaluada, con su resultado, a las candidatas.
+  - id: removeCandidate
+    kind: business
+    description: Quita una zona de las candidatas.
+
+global:
+  on:
+    GO_CRITERIA: { toScene: criteria, resume: last }
+    GO_EXPLORE:
+      - { toScene: explore, resume: last, guard: criteriaSet }
+      - { toScene: criteria, resume: last, description: Sin criterios no hay zonas que mostrar; se lleva a la persona a definirlos. }
+
+arcs:
+  - id: choose-site
+    goal: Pasar de una necesidad abierta a una decisión de emplazamiento justificada.
+    requirements: [REQ-S1, REQ-S2, REQ-S3, REQ-S4, REQ-S5, REQ-S6, REQ-S7, REQ-S8]
+    entry: criteria
+    scenes: [criteria, explore, evaluate, compare, resolve]
+
+scenes:
+  - id: criteria
+    arc: choose-site
+    title: Definir criterios
+    purpose: Convertir una necesidad abierta en criterios comparables.
+    situation: La persona sabe qué quiere construir, pero no lo ha traducido a condiciones territoriales.
+    tension: No sabe qué datos son imprescindibles ni cuáles puede dejar para después.
+    surface: { region: Panel lateral, persistent: [mapa] }
+    initial: editing
+    states:
+      editing:
+        kind: interactive
+        inputs: [{ id: minArea, label: Superficie mínima (ha) }, { id: maxRoadKm, label: Distancia máxima a carretera (km) }]
+        on:
+          CONFIRM_CRITERIA:
+            - { toScene: explore, guard: criteriaComplete, actions: [markCriteria] }
+            - { to: incomplete }
+          USE_DEFAULTS: { toScene: explore, actions: [markCriteria] }
+      incomplete:
+        kind: error
+        inputs: [{ id: minArea, label: Superficie mínima (ha) }, { id: maxRoadKm, label: Distancia máxima a carretera (km) }]
+        feedback:
+          message: Faltan criterios obligatorios. Complétalos o usa los valores por defecto.
+          announce: assertive
+        recovery: [EDIT_CRITERIA, USE_DEFAULTS]
+        on:
+          EDIT_CRITERIA: { to: editing }
+          USE_DEFAULTS: { toScene: explore, actions: [markCriteria] }
+          # El formulario sigue ofreciendo «Confirmar» en este estado: el contrato declara
+          # la transición de ese evento, con la misma guarda que en «editing».
+          CONFIRM_CRITERIA:
+            - { toScene: explore, guard: criteriaComplete, actions: [markCriteria] }
+            - { to: incomplete }
+    accessibility:
+      focusOnEnter: Primer criterio del panel.
+      keyboard: Tab recorre los criterios; Intro confirma.
+    acceptance:
+      - id: AC-S21
+        covers: [REQ-S1]
+        observe: Al volver a los criterios desde el mapa, la superficie mínima y la distancia máxima introducidas siguen en sus campos.
+        method: automatic
+      - id: AC-S1
+        covers: [REQ-S1]
+        given: { state: editing, guards: { criteriaComplete: true } }
+        when: CONFIRM_CRITERIA
+        then: { scene: explore, state: loading, context: { criteriaDefined: true } }
+      - id: AC-S2
+        covers: [REQ-S1]
+        given: { state: editing, guards: { criteriaComplete: false } }
+        when: CONFIRM_CRITERIA
+        then: { state: incomplete }
+      - id: AC-S3
+        covers: [REQ-S1]
+        given: { state: incomplete }
+        when: USE_DEFAULTS
+        then: { scene: explore, state: loading }
+    implementation:
+      component: ../../prototype/src/surfaces/SiteSelection.tsx
+      tests: [../../prototype/e2e/site-selection.demo.spec.ts]
+
+  - id: explore
+    arc: choose-site
+    title: Explorar zonas
+    purpose: Ver qué zonas merecen atención sin saturarse.
+    situation: Hay criterios confirmados; la persona aún no conoce las zonas candidatas.
+    tension: Demasiadas zonas posibles; necesita distinguir las prometedoras.
+    surface: { region: Mapa y lista de zonas, persistent: [mapa] }
+    data:
+      - { id: zones, description: Zonas candidatas según los criterios., source: Servicio de análisis (sintético en la demo), criticality: required, onMissing: noResults }
+    initial: loading
+    states:
+      loading:
+        kind: waiting
+        feedback: { message: Buscando zonas que cumplan tus criterios…, announce: polite }
+        on:
+          ZONES_LOADED: { to: browsing }
+          ZONES_EMPTY: { to: noResults }
+          ZONES_FAILED: { to: loadError }
+      browsing:
+        kind: interactive
+        on:
+          SELECT_ZONE: { to: zoneFocused, actions: [markZone] }
+      zoneFocused:
+        kind: interactive
+        on:
+          SELECT_ZONE: { to: zoneFocused, actions: [markZone] }
+          CLEAR_SELECTION: { to: browsing, actions: [unmarkZone] }
+          EVALUATE_ZONE: { toScene: evaluate }
+      noResults:
+        kind: empty
+        feedback: { message: Ninguna zona cumple estos criterios. Prueba a relajar alguno., announce: polite }
+        recovery: [GO_CRITERIA]
+      loadError:
+        kind: error
+        feedback: { message: No se han podido cargar las zonas. Tus criterios siguen guardados., announce: assertive }
+        recovery: [RETRY_LOAD, GO_CRITERIA]
+        on:
+          RETRY_LOAD: { to: loading }
+    accessibility:
+      focusOnEnter: Encabezado de la lista de zonas.
+      keyboard: La lista de zonas es navegable con flechas; Intro selecciona.
+      nonVisualAlternative: Lista de zonas con nombre, superficie y potencial, equivalente a lo que muestra el mapa.
+      reducedMotion: El mapa no anima los desplazamientos si la persona prefiere movimiento reducido.
+    analytics:
+      - { id: first-zone, onEvent: EVALUATE_ZONE, metric: M-S3, purpose: Medir el tiempo hasta la primera evaluación. }
+    acceptance:
+      - id: AC-S4
+        covers: [REQ-S2]
+        given: { state: browsing }
+        when: SELECT_ZONE
+        then: { state: zoneFocused, context: { zoneSelected: true } }
+      - id: AC-S5
+        covers: [REQ-S7]
+        given: { state: loading }
+        when: GO_CRITERIA
+        then: { scene: criteria, state: editing }
+      - id: AC-S6
+        covers: [REQ-S7]
+        given: { state: loading }
+        when: ZONES_FAILED
+        then: { state: loadError }
+      - id: AC-S7
+        covers: [REQ-S8]
+        observe: Todas las zonas visibles en el mapa aparecen en la lista con la misma información y pueden seleccionarse con teclado.
+        method: automatic
+    implementation:
+      component: ../../prototype/src/surfaces/SiteSelection.tsx
+      tests: [../../prototype/e2e/site-selection.demo.spec.ts]
+
+  - id: evaluate
+    arc: choose-site
+    title: Evaluar restricciones
+    purpose: Entender por qué la zona seleccionada es viable, condicionada o inviable.
+    situation: La persona ha seleccionado una zona que le parece prometedora.
+    tension: No sabe qué restricciones le afectan ni si la información disponible es suficiente.
+    surface: { region: Panel de evaluación sobre el mapa, persistent: [mapa] }
+    data:
+      - { id: evaluation, description: "Resultado, motivos y fuentes de la evaluación.", source: Servicio de análisis (sintético en la demo), criticality: required, onMissing: incomplete }
+    beats:
+      - { id: why-excluded, reveals: Qué criterio excluye la zona y de qué fuente procede., state: excluded }
+      - { id: what-is-missing, reveals: Qué datos faltan y qué implica continuar sin ellos., state: incomplete }
+    initial: evaluating
+    on:
+      BACK_TO_MAP: { toScene: explore, resume: last }
+    states:
+      evaluating:
+        kind: waiting
+        feedback: { message: Evaluando las restricciones de la zona. Puedes volver al mapa mientras tanto., announce: polite }
+        on:
+          RESULT_COMPATIBLE: { to: compatible }
+          RESULT_CONDITIONED: { to: conditioned }
+          RESULT_EXCLUDED: { to: excluded }
+          RESULT_INCOMPLETE: { to: incomplete }
+          EVALUATION_FAILED: { to: evalError }
+      compatible:
+        kind: success
+        feedback: { message: La zona es compatible con tus criterios., announce: polite }
+        on:
+          ADD_TO_SHORTLIST: { to: shortlisted, actions: [addCandidate] }
+      conditioned:
+        kind: success
+        feedback: { message: La zona es viable con condiciones. Revisa cada condición y su fuente., announce: polite }
+        on:
+          ADD_TO_SHORTLIST: { to: shortlisted, actions: [addCandidate] }
+      excluded:
+        kind: blocked
+        description: Junto al mensaje se muestran el criterio que excluye la zona y su fuente.
+        feedback: { message: La zona queda excluida por un criterio que no admite excepciones., announce: polite }
+        recovery: [BACK_TO_MAP, GO_CRITERIA]
+      incomplete:
+        kind: partial
+        description: Junto al mensaje se enumeran los datos que faltan.
+        feedback: { message: Faltan datos para evaluar esta zona., announce: polite }
+        recovery: [CONTINUE_WITH_GAPS, BACK_TO_MAP]
+        on:
+          CONTINUE_WITH_GAPS: { to: conditioned }
+      evalError:
+        kind: error
+        feedback: { message: La evaluación no ha terminado. La zona sigue seleccionada., announce: assertive }
+        recovery: [RETRY_EVALUATION, BACK_TO_MAP]
+        on:
+          RETRY_EVALUATION: { to: evaluating }
+      shortlisted:
+        kind: success
+        feedback: { message: Zona guardada como candidata., announce: polite }
+        on:
+          COMPARE:
+            - { toScene: compare, guard: canCompare }
+            - { to: needMore }
+      needMore:
+        kind: empty
+        feedback: { message: Para comparar necesitas al menos dos candidatas. Vuelve al mapa y evalúa otra zona., announce: polite }
+        recovery: [BACK_TO_MAP]
+    accessibility:
+      focusOnEnter: Mensaje de estado de la evaluación.
+      keyboard: Los motivos y sus fuentes son una lista navegable.
+      nonVisualAlternative: Cada restricción se describe en texto, no solo como capa del mapa.
+    acceptance:
+      - id: AC-S8
+        covers: [REQ-S3]
+        given: { state: evaluating }
+        when: RESULT_EXCLUDED
+        then: { state: excluded }
+      - id: AC-S9
+        covers: [REQ-S4]
+        given: { state: evaluating }
+        when: RESULT_INCOMPLETE
+        then: { state: incomplete }
+      - id: AC-S10
+        covers: [REQ-S4]
+        given: { state: incomplete }
+        when: CONTINUE_WITH_GAPS
+        then: { state: conditioned }
+      - id: AC-S11
+        covers: [REQ-S7, REQ-S2]
+        given: { state: evaluating, last: { explore: zoneFocused } }
+        when: BACK_TO_MAP
+        then: { scene: explore, state: zoneFocused }
+      - id: AC-S12
+        covers: [REQ-S5]
+        given: { state: shortlisted, guards: { canCompare: false } }
+        when: COMPARE
+        then: { state: needMore }
+      - id: AC-S13
+        covers: [REQ-S3]
+        observe: En una zona excluida o condicionada, la persona identifica el motivo y la fuente sin ayuda.
+        method: people
+    implementation:
+      component: ../../prototype/src/surfaces/SiteSelection.tsx
+      tests: [../../prototype/e2e/site-selection.demo.spec.ts]
+
+  - id: compare
+    arc: choose-site
+    title: Comparar candidatas
+    purpose: Ver los compromisos de cada candidata para poder elegir.
+    situation: Hay al menos dos zonas candidatas evaluadas.
+    tension: Cada zona gana en unos criterios y pierde en otros.
+    surface: { region: Tabla comparativa junto al mapa, persistent: [mapa] }
+    initial: comparing
+    on:
+      BACK_TO_MAP: { toScene: explore, resume: last }
+    states:
+      comparing:
+        kind: interactive
+        on:
+          CHOOSE_SITE: { toScene: resolve }
+          REMOVE_CANDIDATE:
+            - { to: comparing, guard: stillComparable, actions: [removeCandidate] }
+            - { to: tooFew, actions: [removeCandidate] }
+      tooFew:
+        kind: empty
+        feedback: { message: Queda una sola candidata. Añade otra desde el mapa para comparar., announce: polite }
+        recovery: [BACK_TO_MAP]
+    accessibility:
+      focusOnEnter: Título de la tabla comparativa.
+      keyboard: La tabla tiene encabezados de fila y columna; cada candidata tiene sus acciones al final de su columna.
+    acceptance:
+      - id: AC-S14
+        covers: [REQ-S5]
+        given: { state: comparing }
+        when: CHOOSE_SITE
+        then: { scene: resolve, state: reviewing }
+      - id: AC-S15
+        covers: [REQ-S5]
+        given: { state: comparing, guards: { stillComparable: false } }
+        when: REMOVE_CANDIDATE
+        then: { state: tooFew }
+    implementation:
+      component: ../../prototype/src/surfaces/SiteSelection.tsx
+      tests: [../../prototype/e2e/site-selection.demo.spec.ts]
+
+  - id: resolve
+    arc: choose-site
+    title: Resolver
+    purpose: Convertir la comparación en una decisión guardada y justificada.
+    situation: La persona ha elegido una candidata.
+    tension: Necesita que la decisión y sus motivos queden registrados para defenderla después.
+    surface: { region: Panel de decisión, persistent: [mapa] }
+    initial: reviewing
+    on:
+      BACK_TO_COMPARE: { toScene: compare, resume: last }
+    states:
+      reviewing:
+        kind: interactive
+        on:
+          SAVE_DECISION: { to: saving }
+      saving:
+        kind: waiting
+        feedback: { message: Guardando la decisión…, announce: polite }
+        on:
+          DECISION_SAVED: { to: saved }
+          SAVE_FAILED: { to: saveError }
+          STOP_WAITING: { to: uncertain, description: Dejar de esperar no deshace el guardado; puede haberse hecho. }
+      uncertain:
+        kind: partial
+        feedback: { message: No sabemos si la decisión se guardó. Compruébalo antes de guardarla otra vez., announce: assertive }
+        recovery: [CHECK_SAVE, EXPORT_LOCAL]
+        on:
+          CHECK_SAVE: { to: checking }
+          EXPORT_LOCAL: { to: savedLocally }
+      checking:
+        kind: waiting
+        feedback: { message: Comprobando si la decisión está guardada…, announce: polite }
+        on:
+          DECISION_SAVED: { to: saved }
+          NOT_SAVED: { to: reviewing }
+          CHECK_FAILED: { to: uncertain }
+          STOP_WAITING: { to: uncertain }
+      saveError:
+        kind: error
+        feedback: { message: No se ha podido guardar. La decisión sigue en pantalla y puedes exportarla a un archivo., announce: assertive }
+        recovery: [RETRY_SAVE, EXPORT_LOCAL]
+        on:
+          RETRY_SAVE: { to: saving }
+          EXPORT_LOCAL: { to: savedLocally }
+      savedLocally:
+        kind: partial
+        resolves: true
+        feedback: { message: Decisión exportada a un archivo. Aún no está guardada en el servidor., announce: polite }
+        recovery: [RETRY_SAVE]
+        on:
+          RETRY_SAVE: { to: saving }
+      saved:
+        kind: success
+        resolves: true
+        feedback: { message: Decisión guardada con su justificación y las alternativas descartadas., announce: polite }
+        on:
+          START_NEW: { toScene: criteria }
+    accessibility:
+      focusOnEnter: Resumen de la decisión.
+      keyboard: Guardar es la acción por defecto; Escape cancela el guardado en curso.
+    analytics:
+      - { id: decision-saved, onState: saved, metric: M-S1, purpose: Contar sesiones con decisión guardada. }
+    acceptance:
+      - id: AC-S16
+        covers: [REQ-S6]
+        given: { state: saving }
+        when: DECISION_SAVED
+        then: { state: saved }
+      - id: AC-S17
+        covers: [REQ-S6]
+        given: { state: saveError }
+        when: EXPORT_LOCAL
+        then: { state: savedLocally }
+      - id: AC-S18
+        covers: [REQ-S7]
+        given: { state: saving }
+        when: STOP_WAITING
+        then: { state: uncertain }
+      - { id: AC-S20, covers: [REQ-S7], given: { state: checking }, when: NOT_SAVED, then: { state: reviewing } }
+      - id: AC-S19
+        covers: [REQ-S6]
+        observe: La decisión guardada incluye la zona elegida, las descartadas y, para cada restricción, motivo y fuente.
+        method: automatic
+    implementation:
+      component: ../../prototype/src/surfaces/SiteSelection.tsx
+      tests: [../../prototype/e2e/site-selection.demo.spec.ts]

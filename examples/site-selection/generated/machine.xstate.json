@@ -1,0 +1,434 @@
+{
+  "id": "site-selection",
+  "initial": "criteria",
+  "context": {
+    "criteriaDefined": false,
+    "zoneSelected": false,
+    "zones": null,
+    "evaluation": null,
+    "shortlist": null
+  },
+  "on": {
+    "GO_CRITERIA": {
+      "target": "#site-selection.criteria.__last"
+    },
+    "GO_EXPLORE": [
+      {
+        "target": "#site-selection.explore.__last",
+        "guard": "criteriaSet"
+      },
+      {
+        "target": "#site-selection.criteria.__last"
+      }
+    ]
+  },
+  "states": {
+    "criteria": {
+      "initial": "editing",
+      "on": {},
+      "states": {
+        "editing": {
+          "tags": [
+            "interactive"
+          ],
+          "on": {
+            "CONFIRM_CRITERIA": [
+              {
+                "target": "#site-selection.explore",
+                "guard": "criteriaComplete",
+                "actions": [
+                  "markCriteria"
+                ]
+              },
+              {
+                "target": "incomplete"
+              }
+            ],
+            "USE_DEFAULTS": {
+              "target": "#site-selection.explore",
+              "actions": [
+                "markCriteria"
+              ]
+            }
+          }
+        },
+        "incomplete": {
+          "tags": [
+            "error"
+          ],
+          "on": {
+            "EDIT_CRITERIA": {
+              "target": "editing"
+            },
+            "USE_DEFAULTS": {
+              "target": "#site-selection.explore",
+              "actions": [
+                "markCriteria"
+              ]
+            },
+            "CONFIRM_CRITERIA": [
+              {
+                "target": "#site-selection.explore",
+                "guard": "criteriaComplete",
+                "actions": [
+                  "markCriteria"
+                ]
+              },
+              {
+                "target": "incomplete"
+              }
+            ]
+          }
+        },
+        "__last": {
+          "type": "history",
+          "history": "shallow",
+          "target": "editing"
+        }
+      }
+    },
+    "explore": {
+      "initial": "loading",
+      "on": {},
+      "states": {
+        "loading": {
+          "tags": [
+            "waiting"
+          ],
+          "on": {
+            "ZONES_LOADED": {
+              "target": "browsing"
+            },
+            "ZONES_EMPTY": {
+              "target": "noResults"
+            },
+            "ZONES_FAILED": {
+              "target": "loadError"
+            }
+          }
+        },
+        "browsing": {
+          "tags": [
+            "interactive"
+          ],
+          "on": {
+            "SELECT_ZONE": {
+              "target": "zoneFocused",
+              "actions": [
+                "markZone"
+              ]
+            }
+          }
+        },
+        "zoneFocused": {
+          "tags": [
+            "interactive"
+          ],
+          "on": {
+            "SELECT_ZONE": {
+              "target": "zoneFocused",
+              "actions": [
+                "markZone"
+              ]
+            },
+            "CLEAR_SELECTION": {
+              "target": "browsing",
+              "actions": [
+                "unmarkZone"
+              ]
+            },
+            "EVALUATE_ZONE": {
+              "target": "#site-selection.evaluate"
+            }
+          }
+        },
+        "noResults": {
+          "tags": [
+            "empty"
+          ],
+          "on": {}
+        },
+        "loadError": {
+          "tags": [
+            "error"
+          ],
+          "on": {
+            "RETRY_LOAD": {
+              "target": "loading"
+            }
+          }
+        },
+        "__last": {
+          "type": "history",
+          "history": "shallow",
+          "target": "loading"
+        }
+      }
+    },
+    "evaluate": {
+      "initial": "evaluating",
+      "on": {
+        "BACK_TO_MAP": {
+          "target": "#site-selection.explore.__last"
+        }
+      },
+      "states": {
+        "evaluating": {
+          "tags": [
+            "waiting"
+          ],
+          "on": {
+            "RESULT_COMPATIBLE": {
+              "target": "compatible"
+            },
+            "RESULT_CONDITIONED": {
+              "target": "conditioned"
+            },
+            "RESULT_EXCLUDED": {
+              "target": "excluded"
+            },
+            "RESULT_INCOMPLETE": {
+              "target": "incomplete"
+            },
+            "EVALUATION_FAILED": {
+              "target": "evalError"
+            }
+          }
+        },
+        "compatible": {
+          "tags": [
+            "success"
+          ],
+          "on": {
+            "ADD_TO_SHORTLIST": {
+              "target": "shortlisted",
+              "actions": [
+                "addCandidate"
+              ]
+            }
+          }
+        },
+        "conditioned": {
+          "tags": [
+            "success"
+          ],
+          "on": {
+            "ADD_TO_SHORTLIST": {
+              "target": "shortlisted",
+              "actions": [
+                "addCandidate"
+              ]
+            }
+          }
+        },
+        "excluded": {
+          "tags": [
+            "blocked"
+          ],
+          "on": {}
+        },
+        "incomplete": {
+          "tags": [
+            "partial"
+          ],
+          "on": {
+            "CONTINUE_WITH_GAPS": {
+              "target": "conditioned"
+            }
+          }
+        },
+        "evalError": {
+          "tags": [
+            "error"
+          ],
+          "on": {
+            "RETRY_EVALUATION": {
+              "target": "evaluating"
+            }
+          }
+        },
+        "shortlisted": {
+          "tags": [
+            "success"
+          ],
+          "on": {
+            "COMPARE": [
+              {
+                "target": "#site-selection.compare",
+                "guard": "canCompare"
+              },
+              {
+                "target": "needMore"
+              }
+            ]
+          }
+        },
+        "needMore": {
+          "tags": [
+            "empty"
+          ],
+          "on": {}
+        },
+        "__last": {
+          "type": "history",
+          "history": "shallow",
+          "target": "evaluating"
+        }
+      }
+    },
+    "compare": {
+      "initial": "comparing",
+      "on": {
+        "BACK_TO_MAP": {
+          "target": "#site-selection.explore.__last"
+        }
+      },
+      "states": {
+        "comparing": {
+          "tags": [
+            "interactive"
+          ],
+          "on": {
+            "CHOOSE_SITE": {
+              "target": "#site-selection.resolve"
+            },
+            "REMOVE_CANDIDATE": [
+              {
+                "target": "comparing",
+                "guard": "stillComparable",
+                "actions": [
+                  "removeCandidate"
+                ]
+              },
+              {
+                "target": "tooFew",
+                "actions": [
+                  "removeCandidate"
+                ]
+              }
+            ]
+          }
+        },
+        "tooFew": {
+          "tags": [
+            "empty"
+          ],
+          "on": {}
+        },
+        "__last": {
+          "type": "history",
+          "history": "shallow",
+          "target": "comparing"
+        }
+      }
+    },
+    "resolve": {
+      "initial": "reviewing",
+      "on": {
+        "BACK_TO_COMPARE": {
+          "target": "#site-selection.compare.__last"
+        }
+      },
+      "states": {
+        "reviewing": {
+          "tags": [
+            "interactive"
+          ],
+          "on": {
+            "SAVE_DECISION": {
+              "target": "saving"
+            }
+          }
+        },
+        "saving": {
+          "tags": [
+            "waiting"
+          ],
+          "on": {
+            "DECISION_SAVED": {
+              "target": "saved"
+            },
+            "SAVE_FAILED": {
+              "target": "saveError"
+            },
+            "STOP_WAITING": {
+              "target": "uncertain"
+            }
+          }
+        },
+        "uncertain": {
+          "tags": [
+            "partial"
+          ],
+          "on": {
+            "CHECK_SAVE": {
+              "target": "checking"
+            },
+            "EXPORT_LOCAL": {
+              "target": "savedLocally"
+            }
+          }
+        },
+        "checking": {
+          "tags": [
+            "waiting"
+          ],
+          "on": {
+            "DECISION_SAVED": {
+              "target": "saved"
+            },
+            "NOT_SAVED": {
+              "target": "reviewing"
+            },
+            "CHECK_FAILED": {
+              "target": "uncertain"
+            },
+            "STOP_WAITING": {
+              "target": "uncertain"
+            }
+          }
+        },
+        "saveError": {
+          "tags": [
+            "error"
+          ],
+          "on": {
+            "RETRY_SAVE": {
+              "target": "saving"
+            },
+            "EXPORT_LOCAL": {
+              "target": "savedLocally"
+            }
+          }
+        },
+        "savedLocally": {
+          "tags": [
+            "partial",
+            "resolves"
+          ],
+          "on": {
+            "RETRY_SAVE": {
+              "target": "saving"
+            }
+          }
+        },
+        "saved": {
+          "tags": [
+            "success",
+            "resolves"
+          ],
+          "on": {
+            "START_NEW": {
+              "target": "#site-selection.criteria"
+            }
+          }
+        },
+        "__last": {
+          "type": "history",
+          "history": "shallow",
+          "target": "reviewing"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,90 @@
+stateDiagram-v2
+  [*] --> criteria
+  state "Definir criterios" as criteria {
+    [*] --> criteria__editing
+    criteria__editing: editing (interactive)
+    criteria__editing --> criteria__incomplete: CONFIRM_CRITERIA
+    criteria__incomplete: incomplete (error)
+    criteria__incomplete --> criteria__editing: EDIT_CRITERIA
+    criteria__incomplete --> criteria__incomplete: CONFIRM_CRITERIA
+  }
+  state "Explorar zonas" as explore {
+    [*] --> explore__loading
+    explore__loading: loading (waiting)
+    explore__loading --> explore__browsing: ZONES_LOADED
+    explore__loading --> explore__noResults: ZONES_EMPTY
+    explore__loading --> explore__loadError: ZONES_FAILED
+    explore__browsing: browsing (interactive)
+    explore__browsing --> explore__zoneFocused: SELECT_ZONE
+    explore__zoneFocused: zoneFocused (interactive)
+    explore__zoneFocused --> explore__zoneFocused: SELECT_ZONE
+    explore__zoneFocused --> explore__browsing: CLEAR_SELECTION
+    explore__noResults: noResults (empty)
+    explore__loadError: loadError (error)
+    explore__loadError --> explore__loading: RETRY_LOAD
+  }
+  state "Evaluar restricciones" as evaluate {
+    [*] --> evaluate__evaluating
+    evaluate__evaluating: evaluating (waiting)
+    evaluate__evaluating --> evaluate__compatible: RESULT_COMPATIBLE
+    evaluate__evaluating --> evaluate__conditioned: RESULT_CONDITIONED
+    evaluate__evaluating --> evaluate__excluded: RESULT_EXCLUDED
+    evaluate__evaluating --> evaluate__incomplete: RESULT_INCOMPLETE
+    evaluate__evaluating --> evaluate__evalError: EVALUATION_FAILED
+    evaluate__compatible: compatible (success)
+    evaluate__compatible --> evaluate__shortlisted: ADD_TO_SHORTLIST
+    evaluate__conditioned: conditioned (success)
+    evaluate__conditioned --> evaluate__shortlisted: ADD_TO_SHORTLIST
+    evaluate__excluded: excluded (blocked)
+    evaluate__incomplete: incomplete (partial)
+    evaluate__incomplete --> evaluate__conditioned: CONTINUE_WITH_GAPS
+    evaluate__evalError: evalError (error)
+    evaluate__evalError --> evaluate__evaluating: RETRY_EVALUATION
+    evaluate__shortlisted: shortlisted (success)
+    evaluate__shortlisted --> evaluate__needMore: COMPARE
+    evaluate__needMore: needMore (empty)
+  }
+  state "Comparar candidatas" as compare {
+    [*] --> compare__comparing
+    compare__comparing: comparing (interactive)
+    compare__comparing --> compare__comparing: REMOVE_CANDIDATE [stillComparable]
+    compare__comparing --> compare__tooFew: REMOVE_CANDIDATE
+    compare__tooFew: tooFew (empty)
+  }
+  state "Resolver" as resolve {
+    [*] --> resolve__reviewing
+    resolve__reviewing: reviewing (interactive)
+    resolve__reviewing --> resolve__saving: SAVE_DECISION
+    resolve__saving: saving (waiting)
+    resolve__saving --> resolve__saved: DECISION_SAVED
+    resolve__saving --> resolve__saveError: SAVE_FAILED
+    resolve__saving --> resolve__uncertain: STOP_WAITING
+    resolve__uncertain: uncertain (partial)
+    resolve__uncertain --> resolve__checking: CHECK_SAVE
+    resolve__uncertain --> resolve__savedLocally: EXPORT_LOCAL
+    resolve__checking: checking (waiting)
+    resolve__checking --> resolve__saved: DECISION_SAVED
+    resolve__checking --> resolve__reviewing: NOT_SAVED
+    resolve__checking --> resolve__uncertain: CHECK_FAILED
+    resolve__checking --> resolve__uncertain: STOP_WAITING
+    resolve__saveError: saveError (error)
+    resolve__saveError --> resolve__saving: RETRY_SAVE
+    resolve__saveError --> resolve__savedLocally: EXPORT_LOCAL
+    resolve__savedLocally: savedLocally (partial, desenlace)
+    resolve__savedLocally --> resolve__saving: RETRY_SAVE
+    resolve__saved: saved (success, desenlace)
+  }
+  criteria__editing --> explore: CONFIRM_CRITERIA [criteriaComplete]
+  criteria__editing --> explore: USE_DEFAULTS
+  criteria__incomplete --> explore: USE_DEFAULTS
+  criteria__incomplete --> explore: CONFIRM_CRITERIA [criteriaComplete]
+  explore__zoneFocused --> evaluate: EVALUATE_ZONE
+  evaluate__shortlisted --> compare: COMPARE [canCompare]
+  evaluate --> explore: BACK_TO_MAP (retoma)
+  compare__comparing --> resolve: CHOOSE_SITE
+  compare --> explore: BACK_TO_MAP (retoma)
+  resolve__saved --> criteria: START_NEW
+  resolve --> compare: BACK_TO_COMPARE (retoma)
+  note right of criteria
+    Desde cualquier escena:<br/>GO_CRITERIA → criteria<br/>GO_EXPLORE [criteriaSet] → explore<br/>GO_EXPLORE → criteria
+  end note

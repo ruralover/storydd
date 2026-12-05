@@ -1,0 +1,71 @@
+# Integración continua de StoryDD: el contrato, sus derivados y la interfaz se comprueban en cada cambio.
+# Se ejecuta en GitHub Actions en cada push y en cada pull request.
+name: check
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    name: Contrato y derivados
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Validar los contratos
+        run: npm run validate
+      - name: Pruebas de contrato (incluye «los derivados están al día»)
+        run: npm test
+      - name: Tipos
+        run: npm run typecheck
+      - name: Diff semántico de los contratos frente a la rama base
+        if: github.event_name == 'pull_request'
+        run: |
+          set -e
+          base="origin/${{ github.base_ref }}"
+          for f in $(git diff --name-only "$base"...HEAD -- '*.scenespec.yaml'); do
+            if git cat-file -e "$base:$f" 2>/dev/null; then
+              git show "$base:$f" > /tmp/before.scenespec.yaml
+              echo "### $f" >> "$GITHUB_STEP_SUMMARY"
+              echo '```' >> "$GITHUB_STEP_SUMMARY"
+              # Una relajación del contrato hace fallar el paso: necesita aprobación explícita de producto.
+              node tools/scenespec/cli.mjs diff /tmp/before.scenespec.yaml "$f" --fail-on-relaxation | tee -a "$GITHUB_STEP_SUMMARY" || relaxed=1
+              echo '```' >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
+          if [ "${relaxed:-0}" = "1" ]; then
+            echo "::error::Algún cambio relaja un contrato. Requiere aprobación de producto (etiqueta 'contrato-relajado' y motivo en la descripción)."
+            exit 1
+          fi
+
+  interface:
+    name: Conformidad y accesibilidad automática
+    runs-on: ubuntu-latest
+    needs: contract
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Conformidad (guion ejecutable e interfaces hechas a mano), demostraciones y axe-core
+        run: npm run e2e
+      - name: Compilación
+        run: npm run build
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-results
+          path: test-results/

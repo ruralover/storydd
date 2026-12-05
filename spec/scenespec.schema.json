@@ -1,0 +1,392 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:storydd:scenespec:0.2",
+  "title": "SceneSpec 0.2 (propuesta experimental)",
+  "description": "Contrato declarativo de un storyflow StoryDD: brief, requisitos, eventos, guardas, arcos, escenas, estados, transiciones y criterios de aceptación. Las reglas que JSON Schema no puede expresar están en spec/specification.md y las comprueba tools/scenespec.",
+  "type": "object",
+  "additionalProperties": false,
+  "patternProperties": { "^x-": {} },
+  "required": ["schemaVersion", "id", "title", "brief", "requirements", "events", "arcs", "scenes"],
+  "properties": {
+    "schemaVersion": { "const": "0.2" },
+    "id": { "$ref": "#/$defs/slug" },
+    "title": { "$ref": "#/$defs/text" },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$", "description": "Versión del documento (no del esquema)." },
+    "status": { "enum": ["draft", "review", "approved"] },
+    "owners": { "type": "array", "items": { "$ref": "#/$defs/text" } },
+    "brief": { "$ref": "#/$defs/narrativeBrief" },
+    "evidence": { "type": "array", "items": { "$ref": "#/$defs/evidenceReference" } },
+    "requirements": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/requirement" } },
+    "context": { "type": "array", "items": { "$ref": "#/$defs/contextEntry" } },
+    "events": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/event" } },
+    "guards": { "type": "array", "items": { "$ref": "#/$defs/guard" } },
+    "actions": { "type": "array", "items": { "$ref": "#/$defs/action" } },
+    "global": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Transiciones disponibles desde cualquier estado de cualquier escena (navegación libre, guardar, salir).",
+      "properties": { "on": { "$ref": "#/$defs/transitionMap" } }
+    },
+    "arcs": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/arc" } },
+    "scenes": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/scene" } }
+  },
+  "$defs": {
+    "text": { "type": "string", "minLength": 1 },
+    "slug": { "type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$" },
+    "stateId": { "type": "string", "pattern": "^[a-z][a-zA-Z0-9]*$" },
+    "contextId": { "type": "string", "pattern": "^[a-z][a-zA-Z0-9]*$" },
+    "eventId": { "type": "string", "pattern": "^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$" },
+    "guardId": { "type": "string", "pattern": "^[a-z][a-zA-Z0-9]*$" },
+    "guardRef": { "type": "string", "pattern": "^!?[a-z][a-zA-Z0-9]*$", "description": "Identificador de guarda; el prefijo ! la niega." },
+    "actionId": { "type": "string", "pattern": "^[a-z][a-zA-Z0-9]*$" },
+    "requirementId": { "type": "string", "pattern": "^REQ-[A-Z0-9-]+$" },
+    "evidenceId": { "type": "string", "pattern": "^EV-[A-Z0-9-]+$" },
+    "criterionId": { "type": "string", "pattern": "^AC-[A-Z0-9-]+$" },
+    "metricId": { "type": "string", "pattern": "^M-[A-Z0-9-]+$" },
+    "literal": { "type": ["string", "number", "boolean", "null"] },
+
+    "narrativeBrief": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["protagonist", "context", "problem", "outcome"],
+      "properties": {
+        "protagonist": { "$ref": "#/$defs/text", "description": "Quién actúa y con qué pericia." },
+        "context": { "$ref": "#/$defs/text", "description": "Dónde, cuándo y con qué limitaciones." },
+        "problem": { "$ref": "#/$defs/text" },
+        "outcome": { "$ref": "#/$defs/text", "description": "Desenlace útil: qué puede hacer o decidir la persona al terminar." },
+        "constraints": { "type": "array", "items": { "$ref": "#/$defs/text" } },
+        "nonGoals": { "type": "array", "items": { "$ref": "#/$defs/text" } },
+        "successMetrics": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "description", "measuredBy"],
+            "properties": {
+              "id": { "$ref": "#/$defs/metricId" },
+              "description": { "$ref": "#/$defs/text" },
+              "measuredBy": { "enum": ["automatic", "people", "proxy"] }
+            }
+          }
+        },
+        "evidence": { "type": "array", "items": { "$ref": "#/$defs/evidenceId" } }
+      }
+    },
+
+    "evidenceReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "summary"],
+      "properties": {
+        "id": { "$ref": "#/$defs/evidenceId" },
+        "kind": { "enum": ["research", "data", "standard", "assumption"], "description": "assumption = supuesto sin evidencia todavía; el validador lo cuenta aparte." },
+        "summary": { "$ref": "#/$defs/text" },
+        "ref": { "type": "string", "description": "URL, DOI o ruta al documento." }
+      }
+    },
+
+    "requirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "text"],
+      "properties": {
+        "id": { "$ref": "#/$defs/requirementId" },
+        "text": { "$ref": "#/$defs/text" },
+        "priority": { "enum": ["must", "should", "could"] },
+        "evidence": { "type": "array", "items": { "$ref": "#/$defs/evidenceId" } }
+      }
+    },
+
+    "contextEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "description", "owner"],
+      "properties": {
+        "id": { "$ref": "#/$defs/contextId" },
+        "description": { "$ref": "#/$defs/text" },
+        "owner": { "enum": ["user", "system", "business"], "description": "Quién es la autoridad sobre el dato. business = lo calcula o garantiza la lógica de negocio." },
+        "initial": { "$ref": "#/$defs/literal" },
+        "persistsAcrossScenes": { "type": "boolean", "default": true }
+      }
+    },
+
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "source"],
+      "properties": {
+        "id": { "$ref": "#/$defs/eventId" },
+        "source": { "enum": ["user", "system"], "description": "user = lo origina la persona; system = lo emite el sistema o la lógica de negocio." },
+        "label": { "$ref": "#/$defs/text", "description": "Texto de la acción tal como lo ve la persona. Obligatorio si source = user." },
+        "description": { "type": "string" }
+      },
+      "if": { "properties": { "source": { "const": "user" } } },
+      "then": { "required": ["id", "source", "label"] }
+    },
+
+    "guardExpr": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "op"],
+      "properties": {
+        "ref": { "$ref": "#/$defs/contextId" },
+        "op": { "enum": ["set", "unset", "eq", "neq", "gte", "lte"] },
+        "value": { "$ref": "#/$defs/literal" }
+      }
+    },
+
+    "guard": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "description"],
+      "properties": {
+        "id": { "$ref": "#/$defs/guardId" },
+        "kind": { "enum": ["ux", "business"], "description": "ux = condición de experiencia evaluable sobre el contexto; business = regla delegada a la lógica de negocio (la especificación solo la nombra)." },
+        "description": { "$ref": "#/$defs/text" },
+        "expr": { "$ref": "#/$defs/guardExpr" }
+      },
+      "if": { "properties": { "kind": { "const": "business" } } },
+      "then": { "not": { "required": ["expr"] } },
+      "else": { "required": ["id", "kind", "description", "expr"] }
+    },
+
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "description"],
+      "properties": {
+        "id": { "$ref": "#/$defs/actionId" },
+        "kind": { "enum": ["ux", "business"] },
+        "description": { "$ref": "#/$defs/text" },
+        "set": {
+          "type": "object",
+          "description": "Asignaciones literales al contexto. Solo para acciones ux.",
+          "propertyNames": { "$ref": "#/$defs/contextId" },
+          "additionalProperties": { "$ref": "#/$defs/literal" }
+        }
+      },
+      "if": { "properties": { "kind": { "const": "business" } } },
+      "then": { "not": { "required": ["set"] } }
+    },
+
+    "transition": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "to": { "$ref": "#/$defs/stateId", "description": "Estado destino dentro de la misma escena." },
+        "toScene": { "$ref": "#/$defs/slug", "description": "Escena destino." },
+        "resume": { "enum": ["initial", "last"], "default": "initial", "description": "Con toScene: entrar por el estado inicial o por el último estado visitado de esa escena." },
+        "state": { "$ref": "#/$defs/stateId", "description": "Con toScene: entrar por este estado de la escena destino. Incompatible con resume." },
+        "guard": { "$ref": "#/$defs/guardRef" },
+        "actions": { "type": "array", "items": { "$ref": "#/$defs/actionId" } },
+        "description": { "type": "string" }
+      },
+      "oneOf": [
+        { "required": ["to"], "not": { "anyOf": [{ "required": ["toScene"] }, { "required": ["resume"] }, { "required": ["state"] }] } },
+        { "required": ["toScene"], "not": { "anyOf": [{ "required": ["to"] }, { "required": ["resume", "state"] }] } }
+      ]
+    },
+
+    "transitionMap": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/eventId" },
+      "additionalProperties": {
+        "oneOf": [
+          { "$ref": "#/$defs/transition" },
+          { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/transition" }, "description": "Ramas evaluadas en orden; gana la primera cuya guarda se cumple." }
+        ]
+      }
+    },
+
+    "feedback": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["message"],
+      "properties": {
+        "message": { "$ref": "#/$defs/text", "description": "Qué se le comunica a la persona en este estado." },
+        "announce": { "enum": ["off", "polite", "assertive"], "default": "polite", "description": "Cómo se anuncia a tecnologías de apoyo." },
+        "detail": { "type": "string" }
+      }
+    },
+
+    "state": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": { "^x-": {} },
+      "required": ["kind"],
+      "properties": {
+        "kind": { "enum": ["interactive", "waiting", "empty", "partial", "error", "blocked", "success"] },
+        "description": { "type": "string" },
+        "resolves": { "type": "boolean", "description": "true si alcanzar este estado cumple el desenlace del arco." },
+        "feedback": { "$ref": "#/$defs/feedback" },
+        "recovery": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/eventId" }, "description": "Eventos de usuario que permiten recuperarse desde este estado." },
+        "inputs": {
+          "type": "array",
+          "description": "Campos que la persona puede rellenar o cambiar en este estado. Si se declara (aunque sea vacío), la interfaz no debe ofrecer ningún otro campo en este estado.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "label"],
+            "properties": {
+              "id": { "$ref": "#/$defs/contextId" },
+              "label": { "$ref": "#/$defs/text" }
+            }
+          }
+        },
+        "on": { "$ref": "#/$defs/transitionMap" }
+      },
+      "if": { "properties": { "kind": { "enum": ["waiting", "empty", "partial", "error", "blocked", "success"] } } },
+      "then": { "required": ["kind", "feedback"] }
+    },
+
+    "dataDependency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "description", "criticality"],
+      "properties": {
+        "id": { "$ref": "#/$defs/contextId" },
+        "description": { "$ref": "#/$defs/text" },
+        "source": { "type": "string" },
+        "criticality": { "enum": ["required", "optional"] },
+        "onMissing": { "$ref": "#/$defs/stateId", "description": "Estado de la escena que se muestra si el dato falta." }
+      },
+      "if": { "properties": { "criticality": { "const": "required" } } },
+      "then": { "required": ["id", "description", "criticality", "onMissing"] }
+    },
+
+    "beat": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "reveals"],
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "reveals": { "$ref": "#/$defs/text", "description": "Qué pasa a saber, poder hacer o esperar la persona." },
+        "state": { "$ref": "#/$defs/stateId" }
+      }
+    },
+
+    "accessibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["focusOnEnter"],
+      "properties": {
+        "focusOnEnter": { "$ref": "#/$defs/text", "description": "Dónde se sitúa el foco al entrar en la escena." },
+        "keyboard": { "type": "string" },
+        "reducedMotion": { "type": "string" },
+        "nonVisualAlternative": { "type": "string", "description": "Alternativa para contenido solo visual (mapas, gráficos)." },
+        "notes": { "type": "string" }
+      }
+    },
+
+    "analyticsEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "purpose"],
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "onEvent": { "$ref": "#/$defs/eventId" },
+        "onState": { "$ref": "#/$defs/stateId" },
+        "metric": { "$ref": "#/$defs/metricId" },
+        "purpose": { "$ref": "#/$defs/text" }
+      },
+      "oneOf": [{ "required": ["onEvent"] }, { "required": ["onState"] }]
+    },
+
+    "acceptanceCriterion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "covers"],
+      "properties": {
+        "id": { "$ref": "#/$defs/criterionId" },
+        "covers": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/requirementId" } },
+        "given": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["state"],
+          "properties": {
+            "state": { "$ref": "#/$defs/stateId" },
+            "guards": { "type": "object", "propertyNames": { "$ref": "#/$defs/guardId" }, "additionalProperties": { "type": "boolean" } },
+            "last": { "type": "object", "description": "Último estado visitado de otras escenas (para transiciones con resume: last).", "propertyNames": { "$ref": "#/$defs/slug" }, "additionalProperties": { "$ref": "#/$defs/stateId" } },
+            "context": { "type": "object", "propertyNames": { "$ref": "#/$defs/contextId" }, "additionalProperties": { "$ref": "#/$defs/literal" } }
+          }
+        },
+        "when": { "$ref": "#/$defs/eventId" },
+        "then": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["state"],
+          "properties": {
+            "scene": { "$ref": "#/$defs/slug" },
+            "state": { "$ref": "#/$defs/stateId" },
+            "context": { "type": "object", "propertyNames": { "$ref": "#/$defs/contextId" }, "additionalProperties": { "$ref": "#/$defs/literal" } }
+          }
+        },
+        "observe": { "$ref": "#/$defs/text", "description": "Criterio observacional: qué debe constatarse." },
+        "method": { "enum": ["people", "automatic", "proxy"] }
+      },
+      "oneOf": [
+        { "required": ["given", "when", "then"], "not": { "anyOf": [{ "required": ["observe"] }, { "required": ["method"] }] } },
+        { "required": ["observe", "method"], "not": { "anyOf": [{ "required": ["given"] }, { "required": ["when"] }, { "required": ["then"] }] } }
+      ]
+    },
+
+    "arc": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "goal", "requirements", "entry", "scenes"],
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "goal": { "$ref": "#/$defs/text" },
+        "requirements": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/requirementId" } },
+        "entry": { "$ref": "#/$defs/slug" },
+        "scenes": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/slug" } }
+      }
+    },
+
+    "scene": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": { "^x-": {} },
+      "required": ["id", "arc", "title", "purpose", "initial", "states", "accessibility", "acceptance"],
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "arc": { "$ref": "#/$defs/slug" },
+        "title": { "$ref": "#/$defs/text" },
+        "purpose": { "$ref": "#/$defs/text", "description": "Qué avance obtiene la persona en esta escena." },
+        "situation": { "type": "string", "description": "Qué sabe y qué intenta la persona al entrar." },
+        "tension": { "type": "string", "description": "Incertidumbre, coste o decisión que la escena resuelve." },
+        "surface": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Pista de presentación. Una escena no es una pantalla: varias escenas pueden compartir superficie.",
+          "properties": {
+            "region": { "type": "string" },
+            "persistent": { "type": "array", "items": { "type": "string" }, "description": "Elementos que permanecen visibles entre escenas (p. ej. un mapa)." }
+          }
+        },
+        "data": { "type": "array", "items": { "$ref": "#/$defs/dataDependency" } },
+        "beats": { "type": "array", "items": { "$ref": "#/$defs/beat" } },
+        "initial": { "$ref": "#/$defs/stateId" },
+        "states": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "$ref": "#/$defs/stateId" },
+          "additionalProperties": { "$ref": "#/$defs/state" }
+        },
+        "on": { "$ref": "#/$defs/transitionMap", "description": "Transiciones disponibles desde cualquier estado de la escena." },
+        "accessibility": { "$ref": "#/$defs/accessibility" },
+        "analytics": { "type": "array", "items": { "$ref": "#/$defs/analyticsEntry" } },
+        "acceptance": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/acceptanceCriterion" } },
+        "implementation": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Enlaces de trazabilidad hacia el código. Rutas relativas al archivo SceneSpec.",
+          "properties": {
+            "component": { "type": "string" },
+            "tests": { "type": "array", "items": { "type": "string" } }
+          }
+        }
+      }
+    }
+  }
+}

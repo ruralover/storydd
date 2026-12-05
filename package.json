@@ -1,0 +1,42 @@
+{
+  "name": "storytelling-driven-design",
+  "version": "1.0.0-candidate.1",
+  "private": true,
+  "license": "Apache-2.0",
+  "description": "StoryDD: método de diseño de flujos, especificación SceneSpec 0.2 y herramientas de referencia.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "scenespec": "tools/scenespec/cli.mjs"
+  },
+  "scripts": {
+    "validate": "node tools/scenespec/cli.mjs validate spec/examples/site-selection.scenespec.yaml templates/scenespec-starter.yaml",
+    "test": "node --test tests/scenespec.test.mjs",
+    "generate": "node tools/generate-all.mjs",
+    "dev": "vite --config prototype/vite.config.ts",
+    "play": "node tools/play.mjs",
+    "licenses": "node tools/license-audit.mjs",
+    "build": "vite build --config prototype/vite.config.ts",
+    "typecheck": "tsc -p prototype/tsconfig.json",
+    "e2e": "playwright test --config prototype/playwright.config.ts",
+    "check": "npm run generate && npm test && npm run typecheck && npm run e2e"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "@xstate/react": "^6.1.0",
+    "ajv": "^8.17.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "xstate": "^5.19.0",
+    "yaml": "^2.6.0"
+  }
+}

@@ -1,0 +1,58 @@
+# expect: E013, E011
+# El criterio de aceptación y el modelo no coinciden (E013): el criterio establece que un pago
+# rechazado permite cambiar de tarjeta, y el modelo devuelve al usuario al inicio.
+# El estado de error no declara recuperación (E011).
+schemaVersion: "0.2"
+id: payment-mismatch
+title: Pagar una reserva
+brief:
+  protagonist: Persona que reserva.
+  context: Último paso de una reserva.
+  problem: Un pago rechazado hace perder la reserva.
+  outcome: Reserva pagada o pago reintentado con otro medio.
+requirements:
+  - { id: REQ-1, text: Tras un pago rechazado se puede cambiar el medio de pago sin perder la reserva. }
+events:
+  - { id: PAY, source: user, label: Pagar }
+  - { id: CANCEL, source: user, label: Cancelar }
+  - { id: CHANGE_CARD, source: user, label: Usar otra tarjeta }
+  - { id: PAID, source: system }
+  - { id: REJECTED, source: system }
+arcs:
+  - { id: pay, goal: Pagar la reserva., requirements: [REQ-1], entry: payment, scenes: [payment] }
+scenes:
+  - id: payment
+    arc: pay
+    title: Pago
+    purpose: Completar el pago.
+    initial: ready
+    states:
+      ready:
+        kind: interactive
+        on: { PAY: { to: paying } }
+      paying:
+        kind: waiting
+        feedback: { message: Procesando el pago… }
+        on:
+          PAID: { to: done }
+          REJECTED: { to: rejected }
+          CANCEL: { to: ready }
+      rejected:
+        kind: error
+        feedback: { message: Pago rechazado. }
+        on:
+          CHANGE_CARD: { to: ready }
+      cardForm:
+        kind: interactive
+        on: { PAY: { to: paying } }
+      done:
+        kind: success
+        resolves: true
+        feedback: { message: Reserva pagada. }
+    accessibility: { focusOnEnter: Botón de pago. }
+    acceptance:
+      - id: AC-1
+        covers: [REQ-1]
+        given: { state: rejected }
+        when: CHANGE_CARD
+        then: { state: cardForm }

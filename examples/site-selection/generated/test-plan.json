@@ -1,0 +1,2109 @@
+{
+  "spec": "site-selection",
+  "start": {
+    "scene": "criteria",
+    "state": "editing"
+  },
+  "paths": [
+    {
+      "id": "P01",
+      "steps": [
+        {
+          "event": "USE_DEFAULTS",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "explore",
+            "state": "loading"
+          },
+          "transition": "scenes[criteria].states.editing.on.USE_DEFAULTS[0]"
+        }
+      ]
+    },
+    {
+      "id": "P02",
+      "steps": [
+        {
+          "event": "GO_CRITERIA",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "criteria",
+            "state": "editing"
+          },
+          "transition": "global.on.GO_CRITERIA[0]"
+        }
+      ]
+    },
+    {
+      "id": "P03",
+      "steps": [
+        {
+          "event": "GO_EXPLORE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "criteria",
+            "state": "editing"
+          },
+          "transition": "global.on.GO_EXPLORE[1]"
+        }
+      ]
+    },
+    {
+      "id": "P04",
+      "steps": [
+        {
+          "event": "CONFIRM_CRITERIA",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "criteria",
+            "state": "incomplete"
+          },
+          "transition": "scenes[criteria].states.editing.on.CONFIRM_CRITERIA[1]"
+        },
+        {
+          "event": "EDIT_CRITERIA",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "criteria",
+            "state": "editing"
+          },
+          "transition": "scenes[criteria].states.incomplete.on.EDIT_CRITERIA[0]"
+        }
+      ]
+    },
+    {
+      "id": "P05",
+      "steps": [
+        {
+          "event": "CONFIRM_CRITERIA",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "criteria",
+            "state": "incomplete"
+          },
+          "transition": "scenes[criteria].states.editing.on.CONFIRM_CRITERIA[1]"
+        },
+        {
+          "event": "USE_DEFAULTS",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "explore",
+            "state": "loading"
+          },
+          "transition": "scenes[criteria].states.incomplete.on.USE_DEFAULTS[0]"
+        }
+      ]
+    },
+    {
+      "id": "P06",
+      "steps": [
+        {
+          "event": "CONFIRM_CRITERIA",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "criteria",
+            "state": "incomplete"
+          },
+          "transition": "scenes[criteria].states.editing.on.CONFIRM_CRITERIA[1]"
+        },
+        {
+          "event": "CONFIRM_CRITERIA",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "criteria",
+            "state": "incomplete"
+          },
+          "transition": "scenes[criteria].states.incomplete.on.CONFIRM_CRITERIA[1]"
+        }
+      ]
+    },
+    {
+      "id": "P07",
+      "steps": [
+        {
+          "event": "CONFIRM_CRITERIA",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "criteria",
+            "state": "incomplete"
+          },
+          "transition": "scenes[criteria].states.editing.on.CONFIRM_CRITERIA[1]"
+        },
+        {
+          "event": "CONFIRM_CRITERIA",
+          "source": "user",
+          "guards": {
+            "criteriaComplete": true
+          },
+          "expect": {
+            "scene": "explore",
+            "state": "loading"
+          },
+          "transition": "scenes[criteria].states.incomplete.on.CONFIRM_CRITERIA[0]"
+        }
+      ]
+    },
+    {
+      "id": "P08",
+      "steps": [
+        {
+          "event": "CONFIRM_CRITERIA",
+          "source": "user",
+          "guards": {
+            "criteriaComplete": true
+          },
+          "expect": {
+            "scene": "explore",
+            "state": "loading"
+          },
+          "transition": "scenes[criteria].states.editing.on.CONFIRM_CRITERIA[0]"
+        },
+        {
+          "event": "ZONES_EMPTY",
+          "source": "system",
+          "guards": {},
+          "expect": {
+            "scene": "explore",
+            "state": "noResults"
+          },
+          "transition": "scenes[explore].states.loading.on.ZONES_EMPTY[0]"
+        }
+      ]
+    },
+    {
+      "id": "P09",
+      "steps": [
+        {
+          "event": "CONFIRM_CRITERIA",
+          "source": "user",
+          "guards": {
+            "criteriaComplete": true
+          },
+          "expect": {
+            "scene": "explore",
+            "state": "loading"
+          },
+          "transition": "scenes[criteria].states.editing.on.CONFIRM_CRITERIA[0]"
+        },
+        {
+          "event": "GO_EXPLORE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "explore",
+            "state": "loading"
+          },
+          "transition": "global.on.GO_EXPLORE[0]"
+        }
+      ]
+    },
+    {
+      "id": "P10",
+      "steps": [
+        {
+          "event": "CONFIRM_CRITERIA",
+          "source": "user",
+          "guards": {
+            "criteriaComplete": true
+          },
+          "expect": {
+            "scene": "explore",
+            "state": "loading"
+          },
+          "transition": "scenes[criteria].states.editing.on.CONFIRM_CRITERIA[0]"
+        },
+        {
+          "event": "ZONES_FAILED",
+          "source": "system",
+          "guards": {},
+          "expect": {
+            "scene": "explore",
+            "state": "loadError"
+          },
+          "transition": "scenes[explore].states.loading.on.ZONES_FAILED[0]"
+        },
+        {
+          "event": "RETRY_LOAD",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "explore",
+            "state": "loading"
+          },
+          "transition": "scenes[explore].states.loadError.on.RETRY_LOAD[0]"
+        }
+      ]
+    },
+    {
+      "id": "P11",
+      "steps": [
+        {
+          "event": "CONFIRM_CRITERIA",
+          "source": "user",
+          "guards": {
+            "criteriaComplete": true
+          },
+          "expect": {
+            "scene": "explore",
+            "state": "loading"
+          },
+          "transition": "scenes[criteria].states.editing.on.CONFIRM_CRITERIA[0]"
+        },
+        {
+          "event": "ZONES_LOADED",
+          "source": "system",
+          "guards": {},
+          "expect": {
+            "scene": "explore",
+            "state": "browsing"
+          },
+          "transition": "scenes[explore].states.loading.on.ZONES_LOADED[0]"
+        },
+        {
+          "event": "SELECT_ZONE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "explore",
+            "state": "zoneFocused"
+          },
+          "transition": "scenes[explore].states.browsing.on.SELECT_ZONE[0]"
+        },
+        {
+          "event": "SELECT_ZONE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "explore",
+            "state": "zoneFocused"
+          },
+          "transition": "scenes[explore].states.zoneFocused.on.SELECT_ZONE[0]"
+        }
+      ]
+    },
+    {
+      "id": "P12",
+      "steps": [
+        {
+          "event": "CONFIRM_CRITERIA",
+          "source": "user",
+          "guards": {
+            "criteriaComplete": true
+          },
+          "expect": {
+            "scene": "explore",
+            "state": "loading"
+          },
+          "transition": "scenes[criteria].states.editing.on.CONFIRM_CRITERIA[0]"
+        },
+        {
+          "event": "ZONES_LOADED",
+          "source": "system",
+          "guards": {},
+          "expect": {
+            "scene": "explore",
+            "state": "browsing"
+          },
+          "transition": "scenes[explore].states.loading.on.ZONES_LOADED[0]"
+        },
+        {
+          "event": "SELECT_ZONE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "explore",
+            "state": "zoneFocused"
+          },
+          "transition": "scenes[explore].states.browsing.on.SELECT_ZONE[0]"
+        },
+        {
+          "event": "CLEAR_SELECTION",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "explore",
+            "state": "browsing"
+          },
+          "transition": "scenes[explore].states.zoneFocused.on.CLEAR_SELECTION[0]"
+        }
+      ]
+    },
+    {
+      "id": "P13",
+      "steps": [
+        {
+          "event": "CONFIRM_CRITERIA",
+          "source": "user",
+          "guards": {
+            "criteriaComplete": true
+          },
+          "expect": {
+            "scene": "explore",
+            "state": "loading"
+          },
+          "transition": "scenes[criteria].states.editing.on.CONFIRM_CRITERIA[0]"
+        },
+        {
+          "event": "ZONES_LOADED",
+          "source": "system",
+          "guards": {},
+          "expect": {
+            "scene": "explore",
+            "state": "browsing"
+          },
+          "transition": "scenes[explore].states.loading.on.ZONES_LOADED[0]"
+        },
+        {
+          "event": "SELECT_ZONE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "explore",
+            "state": "zoneFocused"
+          },
+          "transition": "scenes[explore].states.browsing.on.SELECT_ZONE[0]"
+        },
+        {
+          "event": "EVALUATE_ZONE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "evaluate",
+            "state": "evaluating"
+          },
+          "transition": "scenes[explore].states.zoneFocused.on.EVALUATE_ZONE[0]"
+        },
+        {
+          "event": "RESULT_EXCLUDED",
+          "source": "system",
+          "guards": {},
+          "expect": {
+            "scene": "evaluate",
+            "state": "excluded"
+          },
+          "transition": "scenes[evaluate].states.evaluating.on.RESULT_EXCLUDED[0]"
+        }
+      ]
+    },
+    {
+      "id": "P14",
+      "steps": [
+        {
+          "event": "CONFIRM_CRITERIA",
+          "source": "user",
+          "guards": {
+            "criteriaComplete": true
+          },
+          "expect": {
+            "scene": "explore",
+            "state": "loading"
+          },
+          "transition": "scenes[criteria].states.editing.on.CONFIRM_CRITERIA[0]"
+        },
+        {
+          "event": "ZONES_LOADED",
+          "source": "system",
+          "guards": {},
+          "expect": {
+            "scene": "explore",
+            "state": "browsing"
+          },
+          "transition": "scenes[explore].states.loading.on.ZONES_LOADED[0]"
+        },
+        {
+          "event": "SELECT_ZONE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "explore",
+            "state": "zoneFocused"
+          },
+          "transition": "scenes[explore].states.browsing.on.SELECT_ZONE[0]"
+        },
+        {
+          "event": "EVALUATE_ZONE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "evaluate",
+            "state": "evaluating"
+          },
+          "transition": "scenes[explore].states.zoneFocused.on.EVALUATE_ZONE[0]"
+        },
+        {
+          "event": "BACK_TO_MAP",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "explore",
+            "state": "zoneFocused"
+          },
+          "transition": "scenes[evaluate].on.BACK_TO_MAP[0]"
+        }
+      ]
+    },
+    {
+      "id": "P15",
+      "steps": [
+        {
+          "event": "CONFIRM_CRITERIA",
+          "source": "user",
+          "guards": {
+            "criteriaComplete": true
+          },
+          "expect": {
+            "scene": "explore",
+            "state": "loading"
+          },
+          "transition": "scenes[criteria].states.editing.on.CONFIRM_CRITERIA[0]"
+        },
+        {
+          "event": "ZONES_LOADED",
+          "source": "system",
+          "guards": {},
+          "expect": {
+            "scene": "explore",
+            "state": "browsing"
+          },
+          "transition": "scenes[explore].states.loading.on.ZONES_LOADED[0]"
+        },
+        {
+          "event": "SELECT_ZONE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "explore",
+            "state": "zoneFocused"
+          },
+          "transition": "scenes[explore].states.browsing.on.SELECT_ZONE[0]"
+        },
+        {
+          "event": "EVALUATE_ZONE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "evaluate",
+            "state": "evaluating"
+          },
+          "transition": "scenes[explore].states.zoneFocused.on.EVALUATE_ZONE[0]"
+        },
+        {
+          "event": "RESULT_CONDITIONED",
+          "source": "system",
+          "guards": {},
+          "expect": {
+            "scene": "evaluate",
+            "state": "conditioned"
+          },
+          "transition": "scenes[evaluate].states.evaluating.on.RESULT_CONDITIONED[0]"
+        },
+        {
+          "event": "ADD_TO_SHORTLIST",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "evaluate",
+            "state": "shortlisted"
+          },
+          "transition": "scenes[evaluate].states.conditioned.on.ADD_TO_SHORTLIST[0]"
+        }
+      ]
+    },
+    {
+      "id": "P16",
+      "steps": [
+        {
+          "event": "CONFIRM_CRITERIA",
+          "source": "user",
+          "guards": {
+            "criteriaComplete": true
+          },
+          "expect": {
+            "scene": "explore",
+            "state": "loading"
+          },
+          "transition": "scenes[criteria].states.editing.on.CONFIRM_CRITERIA[0]"
+        },
+        {
+          "event": "ZONES_LOADED",
+          "source": "system",
+          "guards": {},
+          "expect": {
+            "scene": "explore",
+            "state": "browsing"
+          },
+          "transition": "scenes[explore].states.loading.on.ZONES_LOADED[0]"
+        },
+        {
+          "event": "SELECT_ZONE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "explore",
+            "state": "zoneFocused"
+          },
+          "transition": "scenes[explore].states.browsing.on.SELECT_ZONE[0]"
+        },
+        {
+          "event": "EVALUATE_ZONE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "evaluate",
+            "state": "evaluating"
+          },
+          "transition": "scenes[explore].states.zoneFocused.on.EVALUATE_ZONE[0]"
+        },
+        {
+          "event": "RESULT_INCOMPLETE",
+          "source": "system",
+          "guards": {},
+          "expect": {
+            "scene": "evaluate",
+            "state": "incomplete"
+          },
+          "transition": "scenes[evaluate].states.evaluating.on.RESULT_INCOMPLETE[0]"
+        },
+        {
+          "event": "CONTINUE_WITH_GAPS",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "evaluate",
+            "state": "conditioned"
+          },
+          "transition": "scenes[evaluate].states.incomplete.on.CONTINUE_WITH_GAPS[0]"
+        }
+      ]
+    },
+    {
+      "id": "P17",
+      "steps": [
+        {
+          "event": "CONFIRM_CRITERIA",
+          "source": "user",
+          "guards": {
+            "criteriaComplete": true
+          },
+          "expect": {
+            "scene": "explore",
+            "state": "loading"
+          },
+          "transition": "scenes[criteria].states.editing.on.CONFIRM_CRITERIA[0]"
+        },
+        {
+          "event": "ZONES_LOADED",
+          "source": "system",
+          "guards": {},
+          "expect": {
+            "scene": "explore",
+            "state": "browsing"
+          },
+          "transition": "scenes[explore].states.loading.on.ZONES_LOADED[0]"
+        },
+        {
+          "event": "SELECT_ZONE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "explore",
+            "state": "zoneFocused"
+          },
+          "transition": "scenes[explore].states.browsing.on.SELECT_ZONE[0]"
+        },
+        {
+          "event": "EVALUATE_ZONE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "evaluate",
+            "state": "evaluating"
+          },
+          "transition": "scenes[explore].states.zoneFocused.on.EVALUATE_ZONE[0]"
+        },
+        {
+          "event": "EVALUATION_FAILED",
+          "source": "system",
+          "guards": {},
+          "expect": {
+            "scene": "evaluate",
+            "state": "evalError"
+          },
+          "transition": "scenes[evaluate].states.evaluating.on.EVALUATION_FAILED[0]"
+        },
+        {
+          "event": "RETRY_EVALUATION",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "evaluate",
+            "state": "evaluating"
+          },
+          "transition": "scenes[evaluate].states.evalError.on.RETRY_EVALUATION[0]"
+        }
+      ]
+    },
+    {
+      "id": "P18",
+      "steps": [
+        {
+          "event": "CONFIRM_CRITERIA",
+          "source": "user",
+          "guards": {
+            "criteriaComplete": true
+          },
+          "expect": {
+            "scene": "explore",
+            "state": "loading"
+          },
+          "transition": "scenes[criteria].states.editing.on.CONFIRM_CRITERIA[0]"
+        },
+        {
+          "event": "ZONES_LOADED",
+          "source": "system",
+          "guards": {},
+          "expect": {
+            "scene": "explore",
+            "state": "browsing"
+          },
+          "transition": "scenes[explore].states.loading.on.ZONES_LOADED[0]"
+        },
+        {
+          "event": "SELECT_ZONE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "explore",
+            "state": "zoneFocused"
+          },
+          "transition": "scenes[explore].states.browsing.on.SELECT_ZONE[0]"
+        },
+        {
+          "event": "EVALUATE_ZONE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "evaluate",
+            "state": "evaluating"
+          },
+          "transition": "scenes[explore].states.zoneFocused.on.EVALUATE_ZONE[0]"
+        },
+        {
+          "event": "RESULT_COMPATIBLE",
+          "source": "system",
+          "guards": {},
+          "expect": {
+            "scene": "evaluate",
+            "state": "compatible"
+          },
+          "transition": "scenes[evaluate].states.evaluating.on.RESULT_COMPATIBLE[0]"
+        },
+        {
+          "event": "ADD_TO_SHORTLIST",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "evaluate",
+            "state": "shortlisted"
+          },
+          "transition": "scenes[evaluate].states.compatible.on.ADD_TO_SHORTLIST[0]"
+        },
+        {
+          "event": "COMPARE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "evaluate",
+            "state": "needMore"
+          },
+          "transition": "scenes[evaluate].states.shortlisted.on.COMPARE[1]"
+        }
+      ]
+    },
+    {
+      "id": "P19",
+      "steps": [
+        {
+          "event": "CONFIRM_CRITERIA",
+          "source": "user",
+          "guards": {
+            "criteriaComplete": true
+          },
+          "expect": {
+            "scene": "explore",
+            "state": "loading"
+          },
+          "transition": "scenes[criteria].states.editing.on.CONFIRM_CRITERIA[0]"
+        },
+        {
+          "event": "ZONES_LOADED",
+          "source": "system",
+          "guards": {},
+          "expect": {
+            "scene": "explore",
+            "state": "browsing"
+          },
+          "transition": "scenes[explore].states.loading.on.ZONES_LOADED[0]"
+        },
+        {
+          "event": "SELECT_ZONE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "explore",
+            "state": "zoneFocused"
+          },
+          "transition": "scenes[explore].states.browsing.on.SELECT_ZONE[0]"
+        },
+        {
+          "event": "EVALUATE_ZONE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "evaluate",
+            "state": "evaluating"
+          },
+          "transition": "scenes[explore].states.zoneFocused.on.EVALUATE_ZONE[0]"
+        },
+        {
+          "event": "RESULT_COMPATIBLE",
+          "source": "system",
+          "guards": {},
+          "expect": {
+            "scene": "evaluate",
+            "state": "compatible"
+          },
+          "transition": "scenes[evaluate].states.evaluating.on.RESULT_COMPATIBLE[0]"
+        },
+        {
+          "event": "ADD_TO_SHORTLIST",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "evaluate",
+            "state": "shortlisted"
+          },
+          "transition": "scenes[evaluate].states.compatible.on.ADD_TO_SHORTLIST[0]"
+        },
+        {
+          "event": "COMPARE",
+          "source": "user",
+          "guards": {
+            "canCompare": true
+          },
+          "expect": {
+            "scene": "compare",
+            "state": "comparing"
+          },
+          "transition": "scenes[evaluate].states.shortlisted.on.COMPARE[0]"
+        },
+        {
+          "event": "REMOVE_CANDIDATE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "compare",
+            "state": "tooFew"
+          },
+          "transition": "scenes[compare].states.comparing.on.REMOVE_CANDIDATE[1]"
+        }
+      ]
+    },
+    {
+      "id": "P20",
+      "steps": [
+        {
+          "event": "CONFIRM_CRITERIA",
+          "source": "user",
+          "guards": {
+            "criteriaComplete": true
+          },
+          "expect": {
+            "scene": "explore",
+            "state": "loading"
+          },
+          "transition": "scenes[criteria].states.editing.on.CONFIRM_CRITERIA[0]"
+        },
+        {
+          "event": "ZONES_LOADED",
+          "source": "system",
+          "guards": {},
+          "expect": {
+            "scene": "explore",
+            "state": "browsing"
+          },
+          "transition": "scenes[explore].states.loading.on.ZONES_LOADED[0]"
+        },
+        {
+          "event": "SELECT_ZONE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "explore",
+            "state": "zoneFocused"
+          },
+          "transition": "scenes[explore].states.browsing.on.SELECT_ZONE[0]"
+        },
+        {
+          "event": "EVALUATE_ZONE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "evaluate",
+            "state": "evaluating"
+          },
+          "transition": "scenes[explore].states.zoneFocused.on.EVALUATE_ZONE[0]"
+        },
+        {
+          "event": "RESULT_COMPATIBLE",
+          "source": "system",
+          "guards": {},
+          "expect": {
+            "scene": "evaluate",
+            "state": "compatible"
+          },
+          "transition": "scenes[evaluate].states.evaluating.on.RESULT_COMPATIBLE[0]"
+        },
+        {
+          "event": "ADD_TO_SHORTLIST",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "evaluate",
+            "state": "shortlisted"
+          },
+          "transition": "scenes[evaluate].states.compatible.on.ADD_TO_SHORTLIST[0]"
+        },
+        {
+          "event": "COMPARE",
+          "source": "user",
+          "guards": {
+            "canCompare": true
+          },
+          "expect": {
+            "scene": "compare",
+            "state": "comparing"
+          },
+          "transition": "scenes[evaluate].states.shortlisted.on.COMPARE[0]"
+        },
+        {
+          "event": "REMOVE_CANDIDATE",
+          "source": "user",
+          "guards": {
+            "stillComparable": true
+          },
+          "expect": {
+            "scene": "compare",
+            "state": "comparing"
+          },
+          "transition": "scenes[compare].states.comparing.on.REMOVE_CANDIDATE[0]"
+        }
+      ]
+    },
+    {
+      "id": "P21",
+      "steps": [
+        {
+          "event": "CONFIRM_CRITERIA",
+          "source": "user",
+          "guards": {
+            "criteriaComplete": true
+          },
+          "expect": {
+            "scene": "explore",
+            "state": "loading"
+          },
+          "transition": "scenes[criteria].states.editing.on.CONFIRM_CRITERIA[0]"
+        },
+        {
+          "event": "ZONES_LOADED",
+          "source": "system",
+          "guards": {},
+          "expect": {
+            "scene": "explore",
+            "state": "browsing"
+          },
+          "transition": "scenes[explore].states.loading.on.ZONES_LOADED[0]"
+        },
+        {
+          "event": "SELECT_ZONE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "explore",
+            "state": "zoneFocused"
+          },
+          "transition": "scenes[explore].states.browsing.on.SELECT_ZONE[0]"
+        },
+        {
+          "event": "EVALUATE_ZONE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "evaluate",
+            "state": "evaluating"
+          },
+          "transition": "scenes[explore].states.zoneFocused.on.EVALUATE_ZONE[0]"
+        },
+        {
+          "event": "RESULT_COMPATIBLE",
+          "source": "system",
+          "guards": {},
+          "expect": {
+            "scene": "evaluate",
+            "state": "compatible"
+          },
+          "transition": "scenes[evaluate].states.evaluating.on.RESULT_COMPATIBLE[0]"
+        },
+        {
+          "event": "ADD_TO_SHORTLIST",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "evaluate",
+            "state": "shortlisted"
+          },
+          "transition": "scenes[evaluate].states.compatible.on.ADD_TO_SHORTLIST[0]"
+        },
+        {
+          "event": "COMPARE",
+          "source": "user",
+          "guards": {
+            "canCompare": true
+          },
+          "expect": {
+            "scene": "compare",
+            "state": "comparing"
+          },
+          "transition": "scenes[evaluate].states.shortlisted.on.COMPARE[0]"
+        },
+        {
+          "event": "BACK_TO_MAP",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "explore",
+            "state": "zoneFocused"
+          },
+          "transition": "scenes[compare].on.BACK_TO_MAP[0]"
+        }
+      ]
+    },
+    {
+      "id": "P22",
+      "steps": [
+        {
+          "event": "CONFIRM_CRITERIA",
+          "source": "user",
+          "guards": {
+            "criteriaComplete": true
+          },
+          "expect": {
+            "scene": "explore",
+            "state": "loading"
+          },
+          "transition": "scenes[criteria].states.editing.on.CONFIRM_CRITERIA[0]"
+        },
+        {
+          "event": "ZONES_LOADED",
+          "source": "system",
+          "guards": {},
+          "expect": {
+            "scene": "explore",
+            "state": "browsing"
+          },
+          "transition": "scenes[explore].states.loading.on.ZONES_LOADED[0]"
+        },
+        {
+          "event": "SELECT_ZONE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "explore",
+            "state": "zoneFocused"
+          },
+          "transition": "scenes[explore].states.browsing.on.SELECT_ZONE[0]"
+        },
+        {
+          "event": "EVALUATE_ZONE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "evaluate",
+            "state": "evaluating"
+          },
+          "transition": "scenes[explore].states.zoneFocused.on.EVALUATE_ZONE[0]"
+        },
+        {
+          "event": "RESULT_COMPATIBLE",
+          "source": "system",
+          "guards": {},
+          "expect": {
+            "scene": "evaluate",
+            "state": "compatible"
+          },
+          "transition": "scenes[evaluate].states.evaluating.on.RESULT_COMPATIBLE[0]"
+        },
+        {
+          "event": "ADD_TO_SHORTLIST",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "evaluate",
+            "state": "shortlisted"
+          },
+          "transition": "scenes[evaluate].states.compatible.on.ADD_TO_SHORTLIST[0]"
+        },
+        {
+          "event": "COMPARE",
+          "source": "user",
+          "guards": {
+            "canCompare": true
+          },
+          "expect": {
+            "scene": "compare",
+            "state": "comparing"
+          },
+          "transition": "scenes[evaluate].states.shortlisted.on.COMPARE[0]"
+        },
+        {
+          "event": "CHOOSE_SITE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "resolve",
+            "state": "reviewing"
+          },
+          "transition": "scenes[compare].states.comparing.on.CHOOSE_SITE[0]"
+        },
+        {
+          "event": "BACK_TO_COMPARE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "compare",
+            "state": "comparing"
+          },
+          "transition": "scenes[resolve].on.BACK_TO_COMPARE[0]"
+        }
+      ]
+    },
+    {
+      "id": "P23",
+      "steps": [
+        {
+          "event": "CONFIRM_CRITERIA",
+          "source": "user",
+          "guards": {
+            "criteriaComplete": true
+          },
+          "expect": {
+            "scene": "explore",
+            "state": "loading"
+          },
+          "transition": "scenes[criteria].states.editing.on.CONFIRM_CRITERIA[0]"
+        },
+        {
+          "event": "ZONES_LOADED",
+          "source": "system",
+          "guards": {},
+          "expect": {
+            "scene": "explore",
+            "state": "browsing"
+          },
+          "transition": "scenes[explore].states.loading.on.ZONES_LOADED[0]"
+        },
+        {
+          "event": "SELECT_ZONE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "explore",
+            "state": "zoneFocused"
+          },
+          "transition": "scenes[explore].states.browsing.on.SELECT_ZONE[0]"
+        },
+        {
+          "event": "EVALUATE_ZONE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "evaluate",
+            "state": "evaluating"
+          },
+          "transition": "scenes[explore].states.zoneFocused.on.EVALUATE_ZONE[0]"
+        },
+        {
+          "event": "RESULT_COMPATIBLE",
+          "source": "system",
+          "guards": {},
+          "expect": {
+            "scene": "evaluate",
+            "state": "compatible"
+          },
+          "transition": "scenes[evaluate].states.evaluating.on.RESULT_COMPATIBLE[0]"
+        },
+        {
+          "event": "ADD_TO_SHORTLIST",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "evaluate",
+            "state": "shortlisted"
+          },
+          "transition": "scenes[evaluate].states.compatible.on.ADD_TO_SHORTLIST[0]"
+        },
+        {
+          "event": "COMPARE",
+          "source": "user",
+          "guards": {
+            "canCompare": true
+          },
+          "expect": {
+            "scene": "compare",
+            "state": "comparing"
+          },
+          "transition": "scenes[evaluate].states.shortlisted.on.COMPARE[0]"
+        },
+        {
+          "event": "CHOOSE_SITE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "resolve",
+            "state": "reviewing"
+          },
+          "transition": "scenes[compare].states.comparing.on.CHOOSE_SITE[0]"
+        },
+        {
+          "event": "SAVE_DECISION",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "resolve",
+            "state": "saving"
+          },
+          "transition": "scenes[resolve].states.reviewing.on.SAVE_DECISION[0]"
+        },
+        {
+          "event": "DECISION_SAVED",
+          "source": "system",
+          "guards": {},
+          "expect": {
+            "scene": "resolve",
+            "state": "saved"
+          },
+          "transition": "scenes[resolve].states.saving.on.DECISION_SAVED[0]"
+        },
+        {
+          "event": "START_NEW",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "criteria",
+            "state": "editing"
+          },
+          "transition": "scenes[resolve].states.saved.on.START_NEW[0]"
+        }
+      ]
+    },
+    {
+      "id": "P24",
+      "steps": [
+        {
+          "event": "CONFIRM_CRITERIA",
+          "source": "user",
+          "guards": {
+            "criteriaComplete": true
+          },
+          "expect": {
+            "scene": "explore",
+            "state": "loading"
+          },
+          "transition": "scenes[criteria].states.editing.on.CONFIRM_CRITERIA[0]"
+        },
+        {
+          "event": "ZONES_LOADED",
+          "source": "system",
+          "guards": {},
+          "expect": {
+            "scene": "explore",
+            "state": "browsing"
+          },
+          "transition": "scenes[explore].states.loading.on.ZONES_LOADED[0]"
+        },
+        {
+          "event": "SELECT_ZONE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "explore",
+            "state": "zoneFocused"
+          },
+          "transition": "scenes[explore].states.browsing.on.SELECT_ZONE[0]"
+        },
+        {
+          "event": "EVALUATE_ZONE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "evaluate",
+            "state": "evaluating"
+          },
+          "transition": "scenes[explore].states.zoneFocused.on.EVALUATE_ZONE[0]"
+        },
+        {
+          "event": "RESULT_COMPATIBLE",
+          "source": "system",
+          "guards": {},
+          "expect": {
+            "scene": "evaluate",
+            "state": "compatible"
+          },
+          "transition": "scenes[evaluate].states.evaluating.on.RESULT_COMPATIBLE[0]"
+        },
+        {
+          "event": "ADD_TO_SHORTLIST",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "evaluate",
+            "state": "shortlisted"
+          },
+          "transition": "scenes[evaluate].states.compatible.on.ADD_TO_SHORTLIST[0]"
+        },
+        {
+          "event": "COMPARE",
+          "source": "user",
+          "guards": {
+            "canCompare": true
+          },
+          "expect": {
+            "scene": "compare",
+            "state": "comparing"
+          },
+          "transition": "scenes[evaluate].states.shortlisted.on.COMPARE[0]"
+        },
+        {
+          "event": "CHOOSE_SITE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "resolve",
+            "state": "reviewing"
+          },
+          "transition": "scenes[compare].states.comparing.on.CHOOSE_SITE[0]"
+        },
+        {
+          "event": "SAVE_DECISION",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "resolve",
+            "state": "saving"
+          },
+          "transition": "scenes[resolve].states.reviewing.on.SAVE_DECISION[0]"
+        },
+        {
+          "event": "SAVE_FAILED",
+          "source": "system",
+          "guards": {},
+          "expect": {
+            "scene": "resolve",
+            "state": "saveError"
+          },
+          "transition": "scenes[resolve].states.saving.on.SAVE_FAILED[0]"
+        },
+        {
+          "event": "RETRY_SAVE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "resolve",
+            "state": "saving"
+          },
+          "transition": "scenes[resolve].states.saveError.on.RETRY_SAVE[0]"
+        }
+      ]
+    },
+    {
+      "id": "P25",
+      "steps": [
+        {
+          "event": "CONFIRM_CRITERIA",
+          "source": "user",
+          "guards": {
+            "criteriaComplete": true
+          },
+          "expect": {
+            "scene": "explore",
+            "state": "loading"
+          },
+          "transition": "scenes[criteria].states.editing.on.CONFIRM_CRITERIA[0]"
+        },
+        {
+          "event": "ZONES_LOADED",
+          "source": "system",
+          "guards": {},
+          "expect": {
+            "scene": "explore",
+            "state": "browsing"
+          },
+          "transition": "scenes[explore].states.loading.on.ZONES_LOADED[0]"
+        },
+        {
+          "event": "SELECT_ZONE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "explore",
+            "state": "zoneFocused"
+          },
+          "transition": "scenes[explore].states.browsing.on.SELECT_ZONE[0]"
+        },
+        {
+          "event": "EVALUATE_ZONE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "evaluate",
+            "state": "evaluating"
+          },
+          "transition": "scenes[explore].states.zoneFocused.on.EVALUATE_ZONE[0]"
+        },
+        {
+          "event": "RESULT_COMPATIBLE",
+          "source": "system",
+          "guards": {},
+          "expect": {
+            "scene": "evaluate",
+            "state": "compatible"
+          },
+          "transition": "scenes[evaluate].states.evaluating.on.RESULT_COMPATIBLE[0]"
+        },
+        {
+          "event": "ADD_TO_SHORTLIST",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "evaluate",
+            "state": "shortlisted"
+          },
+          "transition": "scenes[evaluate].states.compatible.on.ADD_TO_SHORTLIST[0]"
+        },
+        {
+          "event": "COMPARE",
+          "source": "user",
+          "guards": {
+            "canCompare": true
+          },
+          "expect": {
+            "scene": "compare",
+            "state": "comparing"
+          },
+          "transition": "scenes[evaluate].states.shortlisted.on.COMPARE[0]"
+        },
+        {
+          "event": "CHOOSE_SITE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "resolve",
+            "state": "reviewing"
+          },
+          "transition": "scenes[compare].states.comparing.on.CHOOSE_SITE[0]"
+        },
+        {
+          "event": "SAVE_DECISION",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "resolve",
+            "state": "saving"
+          },
+          "transition": "scenes[resolve].states.reviewing.on.SAVE_DECISION[0]"
+        },
+        {
+          "event": "STOP_WAITING",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "resolve",
+            "state": "uncertain"
+          },
+          "transition": "scenes[resolve].states.saving.on.STOP_WAITING[0]"
+        },
+        {
+          "event": "EXPORT_LOCAL",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "resolve",
+            "state": "savedLocally"
+          },
+          "transition": "scenes[resolve].states.uncertain.on.EXPORT_LOCAL[0]"
+        }
+      ]
+    },
+    {
+      "id": "P26",
+      "steps": [
+        {
+          "event": "CONFIRM_CRITERIA",
+          "source": "user",
+          "guards": {
+            "criteriaComplete": true
+          },
+          "expect": {
+            "scene": "explore",
+            "state": "loading"
+          },
+          "transition": "scenes[criteria].states.editing.on.CONFIRM_CRITERIA[0]"
+        },
+        {
+          "event": "ZONES_LOADED",
+          "source": "system",
+          "guards": {},
+          "expect": {
+            "scene": "explore",
+            "state": "browsing"
+          },
+          "transition": "scenes[explore].states.loading.on.ZONES_LOADED[0]"
+        },
+        {
+          "event": "SELECT_ZONE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "explore",
+            "state": "zoneFocused"
+          },
+          "transition": "scenes[explore].states.browsing.on.SELECT_ZONE[0]"
+        },
+        {
+          "event": "EVALUATE_ZONE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "evaluate",
+            "state": "evaluating"
+          },
+          "transition": "scenes[explore].states.zoneFocused.on.EVALUATE_ZONE[0]"
+        },
+        {
+          "event": "RESULT_COMPATIBLE",
+          "source": "system",
+          "guards": {},
+          "expect": {
+            "scene": "evaluate",
+            "state": "compatible"
+          },
+          "transition": "scenes[evaluate].states.evaluating.on.RESULT_COMPATIBLE[0]"
+        },
+        {
+          "event": "ADD_TO_SHORTLIST",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "evaluate",
+            "state": "shortlisted"
+          },
+          "transition": "scenes[evaluate].states.compatible.on.ADD_TO_SHORTLIST[0]"
+        },
+        {
+          "event": "COMPARE",
+          "source": "user",
+          "guards": {
+            "canCompare": true
+          },
+          "expect": {
+            "scene": "compare",
+            "state": "comparing"
+          },
+          "transition": "scenes[evaluate].states.shortlisted.on.COMPARE[0]"
+        },
+        {
+          "event": "CHOOSE_SITE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "resolve",
+            "state": "reviewing"
+          },
+          "transition": "scenes[compare].states.comparing.on.CHOOSE_SITE[0]"
+        },
+        {
+          "event": "SAVE_DECISION",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "resolve",
+            "state": "saving"
+          },
+          "transition": "scenes[resolve].states.reviewing.on.SAVE_DECISION[0]"
+        },
+        {
+          "event": "SAVE_FAILED",
+          "source": "system",
+          "guards": {},
+          "expect": {
+            "scene": "resolve",
+            "state": "saveError"
+          },
+          "transition": "scenes[resolve].states.saving.on.SAVE_FAILED[0]"
+        },
+        {
+          "event": "EXPORT_LOCAL",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "resolve",
+            "state": "savedLocally"
+          },
+          "transition": "scenes[resolve].states.saveError.on.EXPORT_LOCAL[0]"
+        },
+        {
+          "event": "RETRY_SAVE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "resolve",
+            "state": "saving"
+          },
+          "transition": "scenes[resolve].states.savedLocally.on.RETRY_SAVE[0]"
+        }
+      ]
+    },
+    {
+      "id": "P27",
+      "steps": [
+        {
+          "event": "CONFIRM_CRITERIA",
+          "source": "user",
+          "guards": {
+            "criteriaComplete": true
+          },
+          "expect": {
+            "scene": "explore",
+            "state": "loading"
+          },
+          "transition": "scenes[criteria].states.editing.on.CONFIRM_CRITERIA[0]"
+        },
+        {
+          "event": "ZONES_LOADED",
+          "source": "system",
+          "guards": {},
+          "expect": {
+            "scene": "explore",
+            "state": "browsing"
+          },
+          "transition": "scenes[explore].states.loading.on.ZONES_LOADED[0]"
+        },
+        {
+          "event": "SELECT_ZONE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "explore",
+            "state": "zoneFocused"
+          },
+          "transition": "scenes[explore].states.browsing.on.SELECT_ZONE[0]"
+        },
+        {
+          "event": "EVALUATE_ZONE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "evaluate",
+            "state": "evaluating"
+          },
+          "transition": "scenes[explore].states.zoneFocused.on.EVALUATE_ZONE[0]"
+        },
+        {
+          "event": "RESULT_COMPATIBLE",
+          "source": "system",
+          "guards": {},
+          "expect": {
+            "scene": "evaluate",
+            "state": "compatible"
+          },
+          "transition": "scenes[evaluate].states.evaluating.on.RESULT_COMPATIBLE[0]"
+        },
+        {
+          "event": "ADD_TO_SHORTLIST",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "evaluate",
+            "state": "shortlisted"
+          },
+          "transition": "scenes[evaluate].states.compatible.on.ADD_TO_SHORTLIST[0]"
+        },
+        {
+          "event": "COMPARE",
+          "source": "user",
+          "guards": {
+            "canCompare": true
+          },
+          "expect": {
+            "scene": "compare",
+            "state": "comparing"
+          },
+          "transition": "scenes[evaluate].states.shortlisted.on.COMPARE[0]"
+        },
+        {
+          "event": "CHOOSE_SITE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "resolve",
+            "state": "reviewing"
+          },
+          "transition": "scenes[compare].states.comparing.on.CHOOSE_SITE[0]"
+        },
+        {
+          "event": "SAVE_DECISION",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "resolve",
+            "state": "saving"
+          },
+          "transition": "scenes[resolve].states.reviewing.on.SAVE_DECISION[0]"
+        },
+        {
+          "event": "STOP_WAITING",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "resolve",
+            "state": "uncertain"
+          },
+          "transition": "scenes[resolve].states.saving.on.STOP_WAITING[0]"
+        },
+        {
+          "event": "CHECK_SAVE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "resolve",
+            "state": "checking"
+          },
+          "transition": "scenes[resolve].states.uncertain.on.CHECK_SAVE[0]"
+        },
+        {
+          "event": "DECISION_SAVED",
+          "source": "system",
+          "guards": {},
+          "expect": {
+            "scene": "resolve",
+            "state": "saved"
+          },
+          "transition": "scenes[resolve].states.checking.on.DECISION_SAVED[0]"
+        }
+      ]
+    },
+    {
+      "id": "P28",
+      "steps": [
+        {
+          "event": "CONFIRM_CRITERIA",
+          "source": "user",
+          "guards": {
+            "criteriaComplete": true
+          },
+          "expect": {
+            "scene": "explore",
+            "state": "loading"
+          },
+          "transition": "scenes[criteria].states.editing.on.CONFIRM_CRITERIA[0]"
+        },
+        {
+          "event": "ZONES_LOADED",
+          "source": "system",
+          "guards": {},
+          "expect": {
+            "scene": "explore",
+            "state": "browsing"
+          },
+          "transition": "scenes[explore].states.loading.on.ZONES_LOADED[0]"
+        },
+        {
+          "event": "SELECT_ZONE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "explore",
+            "state": "zoneFocused"
+          },
+          "transition": "scenes[explore].states.browsing.on.SELECT_ZONE[0]"
+        },
+        {
+          "event": "EVALUATE_ZONE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "evaluate",
+            "state": "evaluating"
+          },
+          "transition": "scenes[explore].states.zoneFocused.on.EVALUATE_ZONE[0]"
+        },
+        {
+          "event": "RESULT_COMPATIBLE",
+          "source": "system",
+          "guards": {},
+          "expect": {
+            "scene": "evaluate",
+            "state": "compatible"
+          },
+          "transition": "scenes[evaluate].states.evaluating.on.RESULT_COMPATIBLE[0]"
+        },
+        {
+          "event": "ADD_TO_SHORTLIST",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "evaluate",
+            "state": "shortlisted"
+          },
+          "transition": "scenes[evaluate].states.compatible.on.ADD_TO_SHORTLIST[0]"
+        },
+        {
+          "event": "COMPARE",
+          "source": "user",
+          "guards": {
+            "canCompare": true
+          },
+          "expect": {
+            "scene": "compare",
+            "state": "comparing"
+          },
+          "transition": "scenes[evaluate].states.shortlisted.on.COMPARE[0]"
+        },
+        {
+          "event": "CHOOSE_SITE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "resolve",
+            "state": "reviewing"
+          },
+          "transition": "scenes[compare].states.comparing.on.CHOOSE_SITE[0]"
+        },
+        {
+          "event": "SAVE_DECISION",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "resolve",
+            "state": "saving"
+          },
+          "transition": "scenes[resolve].states.reviewing.on.SAVE_DECISION[0]"
+        },
+        {
+          "event": "STOP_WAITING",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "resolve",
+            "state": "uncertain"
+          },
+          "transition": "scenes[resolve].states.saving.on.STOP_WAITING[0]"
+        },
+        {
+          "event": "CHECK_SAVE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "resolve",
+            "state": "checking"
+          },
+          "transition": "scenes[resolve].states.uncertain.on.CHECK_SAVE[0]"
+        },
+        {
+          "event": "NOT_SAVED",
+          "source": "system",
+          "guards": {},
+          "expect": {
+            "scene": "resolve",
+            "state": "reviewing"
+          },
+          "transition": "scenes[resolve].states.checking.on.NOT_SAVED[0]"
+        }
+      ]
+    },
+    {
+      "id": "P29",
+      "steps": [
+        {
+          "event": "CONFIRM_CRITERIA",
+          "source": "user",
+          "guards": {
+            "criteriaComplete": true
+          },
+          "expect": {
+            "scene": "explore",
+            "state": "loading"
+          },
+          "transition": "scenes[criteria].states.editing.on.CONFIRM_CRITERIA[0]"
+        },
+        {
+          "event": "ZONES_LOADED",
+          "source": "system",
+          "guards": {},
+          "expect": {
+            "scene": "explore",
+            "state": "browsing"
+          },
+          "transition": "scenes[explore].states.loading.on.ZONES_LOADED[0]"
+        },
+        {
+          "event": "SELECT_ZONE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "explore",
+            "state": "zoneFocused"
+          },
+          "transition": "scenes[explore].states.browsing.on.SELECT_ZONE[0]"
+        },
+        {
+          "event": "EVALUATE_ZONE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "evaluate",
+            "state": "evaluating"
+          },
+          "transition": "scenes[explore].states.zoneFocused.on.EVALUATE_ZONE[0]"
+        },
+        {
+          "event": "RESULT_COMPATIBLE",
+          "source": "system",
+          "guards": {},
+          "expect": {
+            "scene": "evaluate",
+            "state": "compatible"
+          },
+          "transition": "scenes[evaluate].states.evaluating.on.RESULT_COMPATIBLE[0]"
+        },
+        {
+          "event": "ADD_TO_SHORTLIST",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "evaluate",
+            "state": "shortlisted"
+          },
+          "transition": "scenes[evaluate].states.compatible.on.ADD_TO_SHORTLIST[0]"
+        },
+        {
+          "event": "COMPARE",
+          "source": "user",
+          "guards": {
+            "canCompare": true
+          },
+          "expect": {
+            "scene": "compare",
+            "state": "comparing"
+          },
+          "transition": "scenes[evaluate].states.shortlisted.on.COMPARE[0]"
+        },
+        {
+          "event": "CHOOSE_SITE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "resolve",
+            "state": "reviewing"
+          },
+          "transition": "scenes[compare].states.comparing.on.CHOOSE_SITE[0]"
+        },
+        {
+          "event": "SAVE_DECISION",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "resolve",
+            "state": "saving"
+          },
+          "transition": "scenes[resolve].states.reviewing.on.SAVE_DECISION[0]"
+        },
+        {
+          "event": "STOP_WAITING",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "resolve",
+            "state": "uncertain"
+          },
+          "transition": "scenes[resolve].states.saving.on.STOP_WAITING[0]"
+        },
+        {
+          "event": "CHECK_SAVE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "resolve",
+            "state": "checking"
+          },
+          "transition": "scenes[resolve].states.uncertain.on.CHECK_SAVE[0]"
+        },
+        {
+          "event": "CHECK_FAILED",
+          "source": "system",
+          "guards": {},
+          "expect": {
+            "scene": "resolve",
+            "state": "uncertain"
+          },
+          "transition": "scenes[resolve].states.checking.on.CHECK_FAILED[0]"
+        }
+      ]
+    },
+    {
+      "id": "P30",
+      "steps": [
+        {
+          "event": "CONFIRM_CRITERIA",
+          "source": "user",
+          "guards": {
+            "criteriaComplete": true
+          },
+          "expect": {
+            "scene": "explore",
+            "state": "loading"
+          },
+          "transition": "scenes[criteria].states.editing.on.CONFIRM_CRITERIA[0]"
+        },
+        {
+          "event": "ZONES_LOADED",
+          "source": "system",
+          "guards": {},
+          "expect": {
+            "scene": "explore",
+            "state": "browsing"
+          },
+          "transition": "scenes[explore].states.loading.on.ZONES_LOADED[0]"
+        },
+        {
+          "event": "SELECT_ZONE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "explore",
+            "state": "zoneFocused"
+          },
+          "transition": "scenes[explore].states.browsing.on.SELECT_ZONE[0]"
+        },
+        {
+          "event": "EVALUATE_ZONE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "evaluate",
+            "state": "evaluating"
+          },
+          "transition": "scenes[explore].states.zoneFocused.on.EVALUATE_ZONE[0]"
+        },
+        {
+          "event": "RESULT_COMPATIBLE",
+          "source": "system",
+          "guards": {},
+          "expect": {
+            "scene": "evaluate",
+            "state": "compatible"
+          },
+          "transition": "scenes[evaluate].states.evaluating.on.RESULT_COMPATIBLE[0]"
+        },
+        {
+          "event": "ADD_TO_SHORTLIST",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "evaluate",
+            "state": "shortlisted"
+          },
+          "transition": "scenes[evaluate].states.compatible.on.ADD_TO_SHORTLIST[0]"
+        },
+        {
+          "event": "COMPARE",
+          "source": "user",
+          "guards": {
+            "canCompare": true
+          },
+          "expect": {
+            "scene": "compare",
+            "state": "comparing"
+          },
+          "transition": "scenes[evaluate].states.shortlisted.on.COMPARE[0]"
+        },
+        {
+          "event": "CHOOSE_SITE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "resolve",
+            "state": "reviewing"
+          },
+          "transition": "scenes[compare].states.comparing.on.CHOOSE_SITE[0]"
+        },
+        {
+          "event": "SAVE_DECISION",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "resolve",
+            "state": "saving"
+          },
+          "transition": "scenes[resolve].states.reviewing.on.SAVE_DECISION[0]"
+        },
+        {
+          "event": "STOP_WAITING",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "resolve",
+            "state": "uncertain"
+          },
+          "transition": "scenes[resolve].states.saving.on.STOP_WAITING[0]"
+        },
+        {
+          "event": "CHECK_SAVE",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "resolve",
+            "state": "checking"
+          },
+          "transition": "scenes[resolve].states.uncertain.on.CHECK_SAVE[0]"
+        },
+        {
+          "event": "STOP_WAITING",
+          "source": "user",
+          "guards": {},
+          "expect": {
+            "scene": "resolve",
+            "state": "uncertain"
+          },
+          "transition": "scenes[resolve].states.checking.on.STOP_WAITING[0]"
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "transitions": 49,
+    "covered": 49,
+    "uncovered": [],
+    "truncated": false
+  }
+}

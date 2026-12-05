@@ -1,0 +1,18 @@
+StoryDD (Storytelling-Driven Design) y SceneSpec
+Copyright 2026 los autores de StoryDD
+
+Este repositorio tiene dos licencias:
+
+- Código, esquema, plantillas YAML y ejemplos (tools/, prototype/, tests/, spec/scenespec.schema.json,
+  spec/examples/, examples/, templates/*.yaml, .github/ y demás archivos ejecutables):
+  Apache License 2.0. Texto completo en LICENSE.
+
+- Documentación y método (todos los archivos .md, research/, method/, validation/, docs/, ai/, prompts/):
+  Creative Commons Attribution 4.0 International (CC BY 4.0). Texto completo en LICENSE-docs.
+  Atribución sugerida: «StoryDD (Storytelling-Driven Design), los autores de StoryDD, CC BY 4.0».
+
+Las dependencias conservan sus propias licencias; ninguna se distribuye dentro de este repositorio.
+El inventario se genera con `npm run licenses`.
+
+Los nombres «Storytelling-Driven Design», «StoryDD» y «SceneSpec» son nombres de trabajo; «SceneSpec» tiene
+usos previos por terceros; estas licencias no conceden derechos de marca.

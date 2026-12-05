@@ -1,0 +1,40 @@
+# expect: S001
+# YAML de texto libre, sin la estructura de SceneSpec 0.2. No es válido:
+# no declara versión, brief ni requisitos; los eventos no dicen quién los emite;
+# `recovery` y `acceptance` son texto libre que ninguna herramienta puede comprobar.
+scene_id: SITE-03
+arc_id: evaluar_emplazamiento
+name: Evaluar restricciones
+purpose: Entender por qué una ubicación es viable o no
+entry:
+  preconditions: [zona_seleccionada]
+  required_data: [parcelas, afecciones, acceso]
+user_choices:
+  - action: aplicar_filtros
+    event: APPLY_EXCLUSIONS
+  - action: ver_motivos
+    event: SHOW_EVIDENCE
+  - action: volver_a_explorar
+    event: BACK_TO_MAP
+states: [idle, loading, compatible, excluded, incomplete, error]
+transitions:
+  - event: APPLY_EXCLUSIONS
+    from: idle
+    to: loading
+  - event: RESULT_COMPATIBLE
+    from: loading
+    to: compatible
+  - event: RESULT_EXCLUDED
+    from: loading
+    to: excluded
+  - event: RESULT_INCOMPLETE
+    from: loading
+    to: incomplete
+feedback:
+  loading: Mostrar progreso sin bloquear navegación
+  excluded: Explicar el criterio y mostrar su fuente
+recovery: [editar_filtros, reintentar, guardar_borrador]
+accessibility: [keyboard, readable_map_alternative, reduced_motion]
+acceptance:
+  - El usuario identifica el motivo de exclusión
+  - Puede deshacer el filtro sin perder la zona
